@@ -122,9 +122,17 @@ void main() {
 
 export const grainFrag = /* glsl */ `
 uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv;
+// Whole-number noise (PCG). The usual sin() version draws faint diagonal lines across the portrait.
+float hash(uvec3 v) {
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return float(v.x >> 8u) / 16777216.0;
+}
 void main() {
   vec4 c = texture2D(tDiffuse, vUv);
-  float n = fract(sin(dot(gl_FragCoord.xy + floor(uTime * 18.0) * 3.7, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  float n = hash(uvec3(gl_FragCoord.xy, uTime * 18.0)) - 0.5;
   // Less grain in the blacks keeps the background clean.
-  gl_FragColor = vec4(c.rgb + n * (0.008 + 0.03 * smoothstep(0.02, 0.3, max(c.r, c.b))), 1.0);
+  gl_FragColor = vec4(c.rgb + n * (0.006 + 0.012 * smoothstep(0.02, 0.3, max(c.r, c.b))), 1.0);
 }`;
