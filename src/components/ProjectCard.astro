@@ -1,13 +1,13 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { kinds } from '../data/site';
-import Gem from './Gem.astro';
+import Crystal from './Crystal.astro';
 
 interface Props { project: CollectionEntry<'projects'> }
 const { id, data } = Astro.props.project;
 ---
 <article class="card relative grid grid-cols-[6rem_1fr] items-center gap-6 border-t border-line py-10 sm:grid-cols-[13rem_1fr] sm:gap-12" data-kinds={data.kinds.join(' ')}>
-  <Gem seed={data.seed} class="h-40 w-full sm:h-64" />
+  <Crystal seed={data.seed} class="h-40 w-full sm:h-72" />
   <div>
     <h3 class="heading"><a href={`/projects/${id}/`} class="after:absolute after:inset-0">{data.title}</a></h3>
     <p class="mt-3 max-w-[46ch] text-lg text-muted">{data.summary}</p>

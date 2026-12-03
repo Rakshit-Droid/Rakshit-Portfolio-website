@@ -92,6 +92,6 @@
   .pill.solid, .pill:has(:checked) { animation: flow-button 14s linear infinite; }
   section:nth-of-type(even) .heading, li:nth-child(even) strong, .prose p:nth-of-type(even) strong { animation-delay: -3.5s; }
   @view-transition { navigation: auto; }
-  .card svg { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-  .card:hover svg, .card:focus-within svg { transform: rotate(9deg) scale(1.06); }
+  .card .crystal { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .card:hover .crystal, .card:focus-within .crystal { transform: scale(1.06); }
 }

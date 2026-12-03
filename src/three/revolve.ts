@@ -1,14 +1,18 @@
-import { DataTexture, LinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, Quaternion, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
+import { Color, DataTexture, LinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, Quaternion, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
 import { gemFrag, gemVert } from './crystal-shaders';
 import { crystalPlanes, solid } from './gem';
 
 const TURN_TIME = 14; // seconds for one full turn
-const HALF_HEIGHT = 1.2;
 
 /** Soft lights standing in for the portrait on Home. They are only ever seen through the glass. */
-function glow() {
+function glow(seed: number) {
   const N = 64, data = new Uint8Array(N * N * 4);
   const spots = [[0.3, 0.72, 0.26, 200, 120, 84], [0.72, 0.6, 0.2, 150, 40, 52], [0.28, 0.28, 0.22, 74, 44, 170], [0.68, 0.24, 0.2, 180, 84, 44]];
+  // Each seed gets its own colours. 0 keeps the ones from Home.
+  if (seed) spots.forEach((s, i) => {
+    const c = new Color().setHSL((0.03 + seed * 0.17 + i * 0.13) % 1, 0.62, [0.5, 0.42, 0.46, 0.44][i]);
+    s.splice(3, 3, c.r * 255, c.g * 255, c.b * 255);
+  });
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const i = (y * N + x) * 4;
     for (const [sx, sy, r, ...rgb] of spots) {
@@ -24,30 +28,40 @@ function glow() {
 }
 /** The glass crystal from Home, turning on its own axis and nothing else. */
 export function revolve(box: HTMLElement) {
+  const seed = Number(box.dataset.seed);
+  const card = box.closest<HTMLElement>('.card');
   const canvas = box.querySelector('canvas')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0, 0);
 
-  const shape = solid(crystalPlanes(), false)!;
-  const back = glow();
-  const rot = new Matrix3();
+  const shape = solid(crystalPlanes(seed), false)!;
+  const back = glow(seed);
+  const rot = new Matrix3(), flash = { value: 0 };
   const mesh = new Mesh(shape.geometry, new ShaderMaterial({
     vertexShader: gemVert,
     fragmentShader: gemFrag.replace('gl_FragColor = vec4(c, 1.0);', 'gl_FragColor = vec4(c, 1.0);\n  #include <colorspace_fragment>'),
     defines: { BOUNCES: 5 },
     uniforms: {
       uBack: { value: back }, uPlanes: { value: shape.uniforms }, uCount: { value: shape.count }, uRot: { value: rot },
-      uCentre: { value: new Vector3() }, uSize: { value: 1 }, uAspect: { value: 1 }, uFlash: { value: 0 }, uTime: { value: 0 },
+      uCentre: { value: new Vector3() }, uSize: { value: 1 }, uAspect: { value: 1 }, uFlash: flash, uTime: { value: 0 },
     },
   }));
   const scene = new Scene().add(mesh);
-  const camera = new OrthographicCamera(-1, 1, HALF_HEIGHT, -HALF_HEIGHT, -10, 10);
-  camera.position.y = -0.08; // the point is longer than the top
+  const camera = new OrthographicCamera(-1, 1, 1, -1, -10, 10);
+  // How much room it needs through a whole turn.
+  shape.geometry.computeBoundingBox();
+  const { min, max } = shape.geometry.boundingBox!;
+  let wide = 0;
+  const at = shape.geometry.getAttribute('position');
+  for (let i = 0; i < at.count; i++) wide = Math.max(wide, Math.hypot(at.getX(i), at.getZ(i)));
+  const tall = (max.y - min.y) / 2 + 0.1;
+  wide += 0.24;
+  camera.position.y = (max.y + min.y) / 2;
 
   const lean = new Quaternion().setFromAxisAngle(new Vector3(0.45, 0, 1).normalize(), -0.2);
   const up = new Vector3(0, 1, 0), q = new Quaternion(), m4 = new Matrix4();
-  let angle = 0.5, last = 0, raf = 0, onScreen = true, lost = false;
+  let angle = 0.5 + seed, speed = 1, last = 0, raf = 0, onScreen = true, lost = false;
 
   function draw() {
     mesh.quaternion.copy(lean).multiply(q.setFromAxisAngle(up, angle));
@@ -59,14 +73,20 @@ export function revolve(box: HTMLElement) {
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false);
-    camera.right = HALF_HEIGHT * w / h;
+    camera.top = Math.max(tall, (wide * h) / w);
+    camera.bottom = -camera.top;
+    camera.right = camera.top * w / h;
     camera.left = -camera.right;
     camera.updateProjectionMatrix();
     if (!lost) draw();
   }
   function frame(t: number) {
     raf = requestAnimationFrame(frame);
-    angle = (angle + (Math.min((t - last) / 1000, 0.1) * Math.PI * 2) / TURN_TIME) % (Math.PI * 2);
+    const dt = Math.min((t - last) / 1000, 0.1), lit = card?.matches(':hover, :focus-within') ? 1 : 0;
+    // Pointing at a project makes its crystal spin faster and light up.
+    speed += ((lit ? 3.2 : 1) - speed) * (1 - Math.exp(-dt * 4));
+    flash.value += (lit * 0.14 - flash.value) * (1 - Math.exp(-dt * 5));
+    angle = (angle + (dt * speed * Math.PI * 2) / TURN_TIME) % (Math.PI * 2);
     last = t;
     draw();
   }
