@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import Gem from '../../components/Gem.astro';
+import Crystal from '../../components/Crystal.astro';
 import { getProjects } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 
@@ -23,7 +23,7 @@ const { Content } = await render(project);
         {data.links.length > 0 && <p class="mt-8 flex flex-wrap gap-3">{data.links.map((l, i) => <a class:list={['pill', { solid: i === 0 }]} href={l.url}>{l.label}</a>)}</p>}
         {data.privateCode && <p class="mt-5 max-w-[46ch] text-muted">The code is private because this is a live product. Happy to walk through how it works.</p>}
       </div>
-      <Gem cut={data.crystal} apart={0.7} class="max-h-96 w-full" />
+      <Crystal cut={data.crystal} class="mx-auto h-72 w-full max-w-xs md:h-96" />
     </div>
 
     <dl class="mt-16 grid gap-8 border-y border-line py-8 md:grid-cols-3">
