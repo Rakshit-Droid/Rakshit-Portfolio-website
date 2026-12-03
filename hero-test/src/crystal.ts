@@ -1,0 +1,325 @@
+import {
+  AdditiveBlending, BufferAttribute, BufferGeometry, Color, HalfFloatType, LinearFilter, Matrix3, Matrix4, Mesh,
+  OrthographicCamera, PlaneGeometry, Points, Quaternion, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader,
+  Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+} from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { crystalPlanes, shatter, solid, type Solid } from './gem';
+import * as sh from './crystal-shaders';
+
+const VOID = new Color('#020202');
+const BROKEN_FOR = 1.5; // seconds the pieces hang apart
+const FREE_FOR = 2.6; // seconds it flies after a throw before heading home
+const IDLE_SPIN = new Vector3(0.05, 0.32, 0.03);
+
+export async function startHero() {
+  const root = document.documentElement;
+  const canvas = document.querySelector('canvas')!;
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const img = document.querySelector<HTMLImageElement>('.portrait')!;
+  const button = document.querySelector<HTMLButtonElement>('#poke')!;
+  const stats = document.querySelector<HTMLOutputElement>('#stats')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const showStats = new URLSearchParams(location.search).has('stats');
+  button.textContent = 'Break the crystal';
+
+  const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.setClearColor(VOID);
+  renderer.autoClear = false;
+  const texture = await new TextureLoader().loadAsync(img.currentSrc || img.src);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+
+  const camera = new OrthographicCamera(-1, 1, 1, -1, -10, 10);
+  const back = new Scene(), front = new Scene();
+  const time = { value: 0 }, scale = { value: 1 }, flash = { value: 0 }, aspectU = { value: 1 }, sizeU = { value: 0.4 };
+
+  const portrait = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({
+    vertexShader: sh.quadVert, fragmentShader: sh.portraitFrag, transparent: true, blending: AdditiveBlending, depthWrite: false,
+    uniforms: { uMap: { value: texture }, uNarrow: { value: 0 } },
+  }));
+  portrait.position.z = -2;
+  back.add(portrait);
+
+  const COUNT = 220;
+  const dustPos = new Float32Array(COUNT * 3), seeds = new Float32Array(COUNT);
+  for (let i = 0; i < COUNT; i++) {
+    dustPos.set([(Math.random() - 0.5) * 6, (Math.random() - 0.5) * 2.2, -1], i * 3);
+    seeds[i] = Math.random();
+  }
+  const dustGeo = new BufferGeometry();
+  dustGeo.setAttribute('position', new BufferAttribute(dustPos, 3));
+  dustGeo.setAttribute('aSeed', new BufferAttribute(seeds, 1));
+  const dust = new Points(dustGeo, new ShaderMaterial({
+    vertexShader: sh.dustVert, fragmentShader: sh.dustFrag, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    uniforms: { uTime: time, uScale: scale },
+  }));
+  dust.frustumCulled = false;
+  back.add(dust);
+
+  const backTarget = new WebGLRenderTarget(1, 1, { type: HalfFloatType, minFilter: LinearFilter });
+  const bounces = innerWidth < innerHeight ? 3 : 5;
+  function gem(s: Solid) {
+    const mesh = new Mesh(s.geometry, new ShaderMaterial({
+      vertexShader: sh.gemVert, fragmentShader: sh.gemFrag, defines: { BOUNCES: bounces },
+      uniforms: {
+        uBack: { value: backTarget.texture }, uPlanes: { value: s.uniforms }, uCount: { value: s.count }, uRot: { value: new Matrix3() },
+        uCentre: { value: new Vector3() }, uSize: sizeU, uAspect: aspectU, uFlash: flash, uTime: time,
+      },
+    }));
+    mesh.frustumCulled = false;
+    front.add(mesh);
+    return mesh;
+  }
+  const planes = crystalPlanes();
+  const whole = gem(solid(planes, false)!);
+  const pieces = shatter(planes).map((s, i) => ({
+    mesh: gem(s), centre: s.centre,
+    out: s.centre.clone().normalize().multiply(new Vector3(1, 0.8, 0.5)),
+    axis: new Vector3(Math.sin(i * 2.1), Math.cos(i * 1.7), Math.sin(i * 3.3)).normalize(),
+    far: 0.75 + 0.45 * ((i * 0.618) % 1),
+  }));
+
+  const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }));
+  const frontPass = new RenderPass(front, camera);
+  frontPass.clear = false;
+  frontPass.clearDepth = true;
+  const grain = new ShaderPass(new ShaderMaterial({
+    vertexShader: sh.quadVert, fragmentShader: sh.grainFrag, uniforms: { tDiffuse: { value: null }, uTime: time },
+  }));
+  grain.uniforms.uTime = time;
+  for (const pass of [new RenderPass(back, camera), frontPass, new UnrealBloomPass(new Vector2(1, 1), 0.1, 0.3, 1.0), new OutputPass(), grain]) {
+    composer.addPass(pass);
+  }
+
+  let aspect = 1, narrow = false, size = 0.4, quality = 1, now = 0;
+  const buffer = new Vector2(), home = new Vector2(), pos = new Vector2(), vel = new Vector2();
+  const turn = new Quaternion(), spin = IDLE_SPIN.clone();
+  let held = false, letGo = -Infinity, brokeAt = -Infinity, apart = 0, apartVel = 0;
+  const hand = new Vector2(), downAt = new Vector2();
+  let downTime = 0, dragged = false;
+
+  function resize() {
+    const w = hero.clientWidth, h = hero.clientHeight;
+    aspect = w / h;
+    narrow = aspect < 1;
+    const dpr = Math.min(devicePixelRatio, narrow ? 1.5 : 1.75) * quality;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    composer.setPixelRatio(dpr);
+    composer.setSize(w, h);
+    renderer.getDrawingBufferSize(buffer);
+    backTarget.setSize(buffer.x, buffer.y);
+    Object.assign(camera, { left: -aspect, right: aspect });
+    camera.updateProjectionMatrix();
+    scale.value = dpr * Math.max(0.8, h / 800);
+    aspectU.value = aspect;
+
+    const height = narrow ? Math.max(1.36, (2 * aspect * 1.2) / 0.8) : 2.06;
+    portrait.scale.set(height * 0.8, height, 1);
+    portrait.position.x = narrow ? 0 : aspect * 0.43;
+    portrait.position.y = narrow ? 1 - height / 2 : 0;
+    portrait.material.uniforms.uNarrow.value = narrow ? 1 : 0;
+    size = sizeU.value = narrow ? Math.min(0.3, aspect * 0.55) : 0.46;
+    home.set(portrait.position.x - portrait.scale.x * (narrow ? 0.27 : 0.4), portrait.position.y + height * (narrow ? 0.2 : 0.15));
+  }
+
+  function breakIt() {
+    if (apart > 0.05) return;
+    brokeAt = now;
+    apartVel = 5.5;
+    spin.multiplyScalar(0.6);
+  }
+
+  const toWorld = (e: PointerEvent) => {
+    const r = hero.getBoundingClientRect();
+    return new Vector2(((e.clientX - r.left) / r.width * 2 - 1) * aspect, 1 - (e.clientY - r.top) / r.height * 2);
+  };
+  const over = (p: Vector2) => p.distanceTo(pos) < size * 0.95;
+
+  hero.addEventListener('pointerdown', (e) => {
+    if (calm.matches || e.button !== 0 || (e.target as Element).closest('button')) return;
+    const p = toWorld(e);
+    if (!over(p)) return;
+    e.preventDefault();
+    hero.setPointerCapture(e.pointerId);
+    held = true;
+    dragged = false;
+    hand.copy(p);
+    downAt.copy(p);
+    downTime = now;
+    hero.style.cursor = 'grabbing';
+  });
+  hero.addEventListener('pointermove', (e) => {
+    const p = toWorld(e);
+    if (held) {
+      hand.copy(p);
+      if (p.distanceTo(downAt) > 0.04) dragged = true;
+    } else if (!calm.matches) {
+      hero.style.cursor = over(p) ? 'grab' : '';
+      // Brushing past gives it a nudge.
+      if (over(p)) spin.add(new Vector3(e.movementY, e.movementX, 0).multiplyScalar(0.006));
+    }
+  });
+  const release = (e: PointerEvent) => {
+    if (!held) return;
+    held = false;
+    hero.style.cursor = '';
+    if (e.type === 'pointerup' && !dragged && now - downTime < 0.4) breakIt();
+    else letGo = now;
+  };
+  hero.addEventListener('pointerup', release);
+  hero.addEventListener('pointercancel', release);
+  button.addEventListener('click', breakIt);
+
+  const q = new Quaternion(), v3 = new Vector3(), m4 = new Matrix4();
+  function place(mesh: typeof whole, at: Vector3, rot: Quaternion) {
+    mesh.position.copy(at);
+    mesh.quaternion.copy(rot);
+    mesh.scale.setScalar(size);
+    mesh.material.uniforms.uCentre.value.copy(at);
+    mesh.material.uniforms.uRot.value.setFromMatrix4(m4.makeRotationFromQuaternion(rot));
+  }
+
+  function update(dt: number) {
+    now += dt;
+    time.value = now;
+    if (held) {
+      vel.x += ((hand.x - pos.x) * 150 - vel.x * 20) * dt;
+      vel.y += ((hand.y - pos.y) * 150 - vel.y * 20) * dt;
+    } else if (now - letGo < FREE_FOR) {
+      vel.multiplyScalar(Math.exp(-dt * 0.7));
+      const edgeX = aspect - size * 0.55, edgeY = 1 - size * 0.8;
+      if (Math.abs(pos.x) > edgeX && pos.x * vel.x > 0) { vel.x *= -0.8; spin.y *= -1; }
+      if (Math.abs(pos.y) > edgeY && pos.y * vel.y > 0) { vel.y *= -0.8; spin.x *= -1; }
+    } else {
+      vel.x += ((home.x + Math.sin(now * 0.4) * 0.03 - pos.x) * 5 - vel.x * 3.4) * dt;
+      vel.y += ((home.y + Math.sin(now * 0.55) * 0.04 - pos.y) * 5 - vel.y * 3.4) * dt;
+    }
+    if (vel.length() > 5) vel.setLength(5);
+    pos.addScaledVector(vel, dt);
+
+    // Moving it makes it tumble; left alone, it settles to a slow turn.
+    spin.x += (-vel.y * 2.2) * dt;
+    spin.y += (vel.x * 2.2) * dt;
+    spin.lerp(IDLE_SPIN, 1 - Math.exp(-dt * 0.9));
+    if (spin.length() > 7) spin.setLength(7);
+    const angle = spin.length() * dt;
+    if (angle > 0) turn.premultiply(q.setFromAxisAngle(v3.copy(spin).normalize(), angle)).normalize();
+
+    const open = now - brokeAt < BROKEN_FOR;
+    apartVel += ((open ? 1 - apart : -apart) * (open ? 16 : 34) - apartVel * (open ? 6.5 : 5)) * dt;
+    apart += apartVel * dt;
+    if (!open && apart <= 0.004) {
+      if (apartVel < -0.05) flash.value = 1; // the click as it joins up
+      apart = apartVel = 0;
+    }
+    flash.value *= Math.exp(-dt * 4);
+
+    const broken = apart > 0.004;
+    whole.visible = !broken;
+    place(whole, v3.set(pos.x, pos.y, 0), turn);
+    for (const p of pieces) {
+      p.mesh.visible = broken;
+      if (!broken) continue;
+      const own = new Quaternion().setFromAxisAngle(p.axis, apart * (0.9 + 0.25 * Math.sin(now * 0.8 + p.far * 9)));
+      const at = p.centre.clone().addScaledVector(p.out, apart * p.far).multiplyScalar(size).applyQuaternion(turn);
+      place(p.mesh, at.add(new Vector3(pos.x, pos.y, 0)), turn.clone().multiply(own));
+    }
+  }
+
+  function draw() {
+    renderer.setRenderTarget(backTarget);
+    renderer.clear();
+    renderer.render(back, camera);
+    renderer.setRenderTarget(null);
+    composer.render();
+  }
+
+  // Lowers quality only while that actually helps.
+  let frames = 0, spent = 0, settle = 1.5, before = 0, locked = false;
+  function measure(dt: number) {
+    if ((settle -= dt) > 0) return;
+    frames++;
+    spent += dt;
+    if (spent < 1) return;
+    const fps = frames / spent;
+    if (showStats) stats.value = `${fps.toFixed(0)} fps, ${buffer.x}×${buffer.y}, quality ${quality.toFixed(2)}`;
+    frames = spent = 0;
+    if (locked) return;
+    if (quality < 0.75 && fps < before * 1.25) {
+      quality = 1;
+      locked = true;
+      resize();
+    } else if (fps < 45 && quality > 0.6) {
+      before ||= fps;
+      quality -= 0.15;
+      settle = 1;
+      resize();
+    }
+  }
+
+  let last = 0, raf = 0;
+  function frame(t: number) {
+    raf = requestAnimationFrame(frame);
+    const real = (t - last) / 1000;
+    last = t;
+    update(Math.min(real, 1 / 30));
+    draw();
+    if (real < 0.5) measure(real);
+  }
+  function run() {
+    cancelAnimationFrame(raf);
+    root.classList.toggle('still', calm.matches);
+    if (calm.matches) {
+      pos.copy(home);
+      vel.set(0, 0);
+      apart = apartVel = flash.value = 0;
+      brokeAt = -Infinity;
+      held = false;
+      update(0);
+      draw();
+    } else if (!document.hidden) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  stats.hidden = !showStats;
+  turn.setFromAxisAngle(new Vector3(0.25, 0.2, 1).normalize(), -0.42);
+  resize();
+  pos.copy(home);
+  new ResizeObserver(() => { resize(); if (calm.matches) run(); }).observe(hero);
+  document.addEventListener('visibilitychange', run);
+  calm.addEventListener('change', run);
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    cancelAnimationFrame(raf);
+    root.classList.remove('gl');
+  });
+  update(0);
+  renderer.compile(front, camera);
+  draw();
+  root.classList.add('gl');
+  run();
+
+  if (import.meta.env.DEV) {
+    Object.assign(window, {
+      heroBench(n = 60) {
+        const gl = renderer.getContext(), px = new Uint8Array(4);
+        const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        draw(); wait();
+        const t = performance.now();
+        for (let i = 0; i < n; i++) { draw(); wait(); }
+        return { ms: (performance.now() - t) / n, size: buffer.toArray() };
+      },
+      heroState: () => ({ pos: pos.toArray(), vel: vel.length(), spin: spin.length(), apart, held, pieces: pieces.length, home: home.toArray(), quality }),
+      // Moves the scene on by itself, for checks while the page is in the background.
+      heroStep(seconds: number) { for (let t = 0; t < seconds; t += 1 / 60) update(1 / 60); draw(); },
+    });
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+.vercel/
+.claude/
+
+# Original photos stay on this computer. The site uses a compressed copy.
+updated shots/
