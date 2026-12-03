@@ -13,7 +13,8 @@ import * as sh from './crystal-shaders';
 
 const VOID = new Color('#020202');
 const BROKEN_FOR = 1.5; // seconds the pieces hang apart
-const FREE_FOR = 2.6; // seconds it flies after a throw before heading home
+const FREE_FOR = 2.6; // seconds it flies after a throw before it drifts again
+const DRIFT = 0.24; // top speed while wandering; the hero is 2 units tall
 const IDLE_SPIN = new Vector3(0.05, 0.32, 0.03);
 
 export async function startHero() {
@@ -97,6 +98,8 @@ export async function startHero() {
 
   let aspect = 1, narrow = false, size = 0.4, quality = 1, now = 0;
   const buffer = new Vector2(), home = new Vector2(), pos = new Vector2(), vel = new Vector2();
+  const aim = new Vector2();
+  let aimUntil = 0;
   const turn = new Quaternion(), spin = IDLE_SPIN.clone();
   let onScreen = true, scrolled = 0;
   let held = false, letGo = -Infinity, brokeAt = -Infinity, apart = 0, apartVel = 0;
@@ -128,6 +131,20 @@ export async function startHero() {
     home.set(portrait.position.x - portrait.scale.x * (narrow ? 0.27 : 0.4), portrait.position.y + height * (narrow ? 0.2 : 0.15));
   }
 
+  const room = () => new Vector2(Math.max(0, aspect - size * 0.6), Math.max(0, 1 - size * 0.75));
+  // Leans towards the outside, so it doesn't keep hanging around the middle.
+  const spot = () => { const n = Math.random() * 2 - 1; return Math.sign(n) * Math.abs(n) ** 0.45; };
+  /** Picks somewhere new to float to, far enough away to be worth the trip. */
+  function wander() {
+    const r = room();
+    for (let i = 0; i < 12; i++) {
+      aim.set(spot() * r.x, spot() * r.y);
+      if (narrow) aim.y = Math.max(aim.y, -0.1); // below this it fades out behind the words
+      if (aim.distanceTo(pos) > Math.min(0.7, r.length() * 0.6)) break;
+    }
+    aimUntil = now + 14;
+  }
+
   function breakIt() {
     if (apart > 0.05) return;
     brokeAt = now;
@@ -142,7 +159,7 @@ export async function startHero() {
   const over = (p: Vector2) => p.distanceTo(pos) < size * 0.95;
 
   hero.addEventListener('pointerdown', (e) => {
-    if (calm.matches || e.button !== 0 || (e.target as Element).closest('button')) return;
+    if (calm.matches || e.button !== 0 || (e.target as Element).closest('a, button')) return;
     const p = toWorld(e);
     if (!over(p)) return;
     e.preventDefault();
@@ -197,8 +214,12 @@ export async function startHero() {
       if (Math.abs(pos.x) > edgeX && pos.x * vel.x > 0) { vel.x *= -0.8; spin.y *= -1; }
       if (Math.abs(pos.y) > edgeY && pos.y * vel.y > 0) { vel.y *= -0.8; spin.x *= -1; }
     } else {
-      vel.x += ((home.x + Math.sin(now * 0.4) * 0.03 - pos.x) * 5 - vel.x * 3.4) * dt;
-      vel.y += ((home.y + Math.sin(now * 0.55) * 0.04 - pos.y) * 5 - vel.y * 3.4) * dt;
+      if (now > aimUntil || pos.distanceTo(aim) < 0.12) wander();
+      const to = new Vector2().subVectors(aim, pos);
+      to.setLength(DRIFT * Math.min(1, 0.35 + to.length()));
+      to.x += Math.sin(now * 0.5) * 0.03;
+      to.y += Math.sin(now * 0.7) * 0.04;
+      vel.lerp(to, 1 - Math.exp(-dt * 0.9));
     }
     if (vel.length() > 5) vel.setLength(5);
     pos.addScaledVector(vel, dt);
@@ -294,7 +315,8 @@ export async function startHero() {
   turn.setFromAxisAngle(new Vector3(0.25, 0.2, 1).normalize(), -0.42);
   resize();
   pos.copy(home);
-  new ResizeObserver(() => { resize(); if (calm.matches) run(); }).observe(hero);
+  wander();
+  new ResizeObserver(() => { resize(); wander(); if (calm.matches) run(); }).observe(hero);
   // Scrolling pulls the crystal apart. Nothing is drawn once it's out of view.
   const onScroll = () => { scrolled = Math.min(1, Math.max(0, scrollY / hero.clientHeight)); };
   addEventListener('scroll', onScroll, { passive: true });
