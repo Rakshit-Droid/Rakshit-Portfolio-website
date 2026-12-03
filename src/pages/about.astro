@@ -1,6 +1,6 @@
 ---
 import Gem from '../components/Gem.astro';
-import { getProjects, PREVIEW } from '../data/site';
+import { getProjects } from '../data/site';
 import Base from '../layouts/Base.astro';
 
 const projects = await getProjects();
@@ -10,8 +10,7 @@ const projects = await getProjects();
     <div class="grid items-center gap-10 md:grid-cols-[1fr_16rem]">
       <div>
         <h1 class="title">About</h1>
-        <p class="mt-6 max-w-[42ch] text-xl text-muted">I'm Rakshit, from Hyderabad. I'm studying for a Master of Computer Applications and building products alongside it.</p>
-        {PREVIEW && <p class="note mt-6 inline-block">Your story: add a few lines about how you got into this and the work you want.</p>}
+        <p class="mt-6 max-w-[48ch] text-xl text-muted">I'm Rakshit, based in Hyderabad. I'm currently pursuing a Master of Computer Applications while exploring the intersection of technology, business, and creativity. I enjoy building digital products, experimenting with new technologies, and turning ideas into practical solutions.</p>
       </div>
       <Gem seed={0} tilt={0.15} class="max-h-80 w-full" />
     </div>
@@ -19,14 +18,13 @@ const projects = await getProjects();
     <div class="mt-20 grid gap-14 md:grid-cols-2">
       <section>
         <h2 class="heading">Business first-hand</h2>
-        <p class="mt-4 text-muted">I spent about a year helping run my family's business: daily coordination, customers and whatever else needed doing. It taught me to look at how the work really gets done before changing it.</p>
-        {PREVIEW && <p class="note mt-4">What does the business do? And is the last sentence true for you?</p>}
+        <p class="mt-4 text-muted">I have hands-on experience working across accounting, distribution, and day-to-day business operations. Alongside that, I've explored freelancing, content creation, social media management, and sales. These experiences helped me develop a practical understanding of how businesses operate, communicate with customers, and grow.</p>
       </section>
       <section>
         <h2 class="heading">Education</h2>
         <ul class="mt-4 space-y-4 text-muted">
-          <li><strong class="block text-text">Master of Computer Applications</strong>Wesley PG College, expected 2028</li>
-          <li><strong class="block text-text">Bachelor of Computer Applications</strong>Aurora's Degree College, 2025</li>
+          <li><strong class="block text-text">Master of Computer Applications (MCA)</strong>Wesley PG College &middot; Currently pursuing</li>
+          <li><strong class="block text-text">Bachelor of Computer Applications (BCA)</strong>Aurora's Degree College &middot; 2025</li>
         </ul>
       </section>
       <section>
