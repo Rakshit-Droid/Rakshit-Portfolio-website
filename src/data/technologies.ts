@@ -9,6 +9,7 @@ export const technologies: Record<string, string[]> = {
   'Languages': ['TypeScript'],
   'Websites and apps': ['Next.js', 'Astro', 'React Native', 'Expo', 'Tailwind CSS'],
   '3D and graphics': ['Three.js', 'WebGL'],
-  'Servers and data': ['Node.js', 'Fastify', 'PostgreSQL', 'SQLite', 'Zod'],
-  'Hosting and tools': ['Vercel', 'Railway', 'Git', 'GitHub'],
+  'Servers and data': ['Node.js', 'Fastify', 'PostgreSQL', 'SQLite', 'Firebase', 'Zod'],
+  'Automation': ['n8n'],
+  'Hosting and tools': ['Google Cloud Console', 'Vercel', 'Railway', 'Git', 'GitHub'],
 };
