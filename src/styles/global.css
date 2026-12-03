@@ -31,7 +31,9 @@
   /* Bold and highlighted text is cut from crystal. The extra padding keeps the tails of letters like j and g. */
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, nav [aria-current='page'] {
-      background: url(/facets.svg) 0 0 / max(11rem, 3.4em); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      --tile: max(11rem, 3.4em);
+      background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .95) 50%, transparent 58%) 0 0 / 300% 100%, url(/facets.svg) 0 0 / var(--tile) calc(var(--tile) * 5 / 7);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
       padding-bottom: .18em; margin-bottom: -.18em;
     }
     nav [aria-current='page'] { padding-bottom: .25rem; margin-bottom: 0; }
@@ -73,7 +75,14 @@
   }
 }
 
+/* The colours drift by exactly one tile, and the glint by one width, so the loop has no visible join. */
+@keyframes flow { to { background-position: 150% 0, var(--tile) calc(var(--tile) * -5 / 7); } }
+@keyframes flow-button { to { background-position: 0 0, 22rem calc(22rem * -5 / 7); } }
+
 @media (prefers-reduced-motion: no-preference) {
+  .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, nav [aria-current='page'] { animation: flow 7s linear infinite; }
+  .pill.solid, .pill:has(:checked) { animation: flow-button 14s linear infinite; }
+  section:nth-of-type(even) .heading, li:nth-child(even) strong, .prose p:nth-of-type(even) strong { animation-delay: -3.5s; }
   @view-transition { navigation: auto; }
   .card svg { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
   .card:hover svg, .card:focus-within svg { transform: rotate(9deg) scale(1.06); }
