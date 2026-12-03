@@ -23,9 +23,23 @@
   .pill { display: inline-block; padding: .7rem 1.25rem; border: 1px solid rgb(255 201 179 / .5); border-radius: 99px; font-weight: 500; cursor: pointer; }
   .pill:hover { background: rgb(255 201 179 / .16); }
   .pill.solid { background: var(--color-peach); border-color: var(--color-peach); color: #1a0d08; }
+  .pill.solid, .pill:has(:checked) { background: linear-gradient(rgb(255 240 232 / .5), rgb(255 226 214 / .5)), var(--color-peach) url(/facets.svg) 0 0 / 22rem; border-color: var(--color-peach); color: #1a0d08; font-weight: 700; }
   .pill.solid:hover { background: #fff; }
   .link { text-decoration: underline; text-decoration-color: var(--color-peach); text-underline-offset: .25em; }
   .note { border: 1px dashed #8a6a3c; border-radius: .5rem; padding: .5rem .8rem; color: #f0c98a; font-size: .95rem; }
+
+  /* Bold and highlighted text is cut from crystal. The extra padding keeps the tails of letters like j and g. */
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, nav [aria-current='page'] {
+      background: url(/facets.svg) 0 0 / max(11rem, 3.4em); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      padding-bottom: .18em; margin-bottom: -.18em;
+    }
+    nav [aria-current='page'] { padding-bottom: .25rem; margin-bottom: 0; }
+    main strong.block { padding-bottom: 0; margin-bottom: 0; }
+  }
+  @media (forced-colors: active) {
+    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, nav [aria-current='page'] { background: none; -webkit-text-fill-color: currentcolor; }
+  }
 
   .prose { max-width: 42rem; }
   .prose h2 { margin: 3rem 0 .75rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
