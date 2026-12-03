@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, HalfFloatType, LinearFilter, Matrix3, Matrix4, Mesh,
-  OrthographicCamera, PlaneGeometry, Points, Quaternion, Scene, ShaderMaterial, SRGBColorSpace, TextureLoader,
+  OrthographicCamera, PlaneGeometry, Points, Quaternion, Scene, ShaderMaterial, SRGBColorSpace, Texture,
   Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -32,7 +32,10 @@ export async function startHero() {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setClearColor(VOID);
   renderer.autoClear = false;
-  const texture = await new TextureLoader().loadAsync(img.currentSrc || img.src);
+  // Reuses the photo already on the page instead of loading and decoding it again.
+  await img.decode();
+  const texture = new Texture(img);
+  texture.needsUpdate = true;
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
 
@@ -102,7 +105,10 @@ export async function startHero() {
     vertexShader: sh.quadVert, fragmentShader: sh.grainFrag, uniforms: { tDiffuse: { value: null }, uTime: time },
   }));
   grain.uniforms.uTime = time;
-  for (const pass of [new RenderPass(back, camera), frontPass, new UnrealBloomPass(new Vector2(1, 1), 0.1, 0.3, 1.0), new OutputPass(), grain]) {
+  // The glow is soft, so it is worked out at half size.
+  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.1, 0.3, 1.0), bloomSize = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => bloomSize(Math.ceil(w / 2), Math.ceil(h / 2));
+  for (const pass of [new RenderPass(back, camera), frontPass, bloom, new OutputPass(), grain]) {
     composer.addPass(pass);
   }
 
@@ -122,13 +128,13 @@ export async function startHero() {
     const w = hero.clientWidth, h = hero.clientHeight;
     aspect = w / h;
     narrow = aspect < 1;
-    const dpr = Math.min(devicePixelRatio, narrow ? 1.5 : 1.75) * quality;
+    const dpr = Math.min(devicePixelRatio, narrow ? 1.35 : 1.5) * quality;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(dpr);
     composer.setSize(w, h);
     renderer.getDrawingBufferSize(buffer);
-    backTarget.setSize(buffer.x, buffer.y);
+    backTarget.setSize(Math.ceil(buffer.x * 0.7), Math.ceil(buffer.y * 0.7));
     Object.assign(camera, { left: -aspect, right: aspect });
     camera.updateProjectionMatrix();
     scale.value = dpr * Math.max(0.8, h / 800);
@@ -284,7 +290,7 @@ export async function startHero() {
     const age = now - brokeAt;
     ring += ((open && age > 0.25 ? 1 : 0) - ring) * (1 - Math.exp(-dt * (open ? 2.6 : 4)));
     if (!open && ring < 0.01) ring = 0;
-    placeReveal(pos);
+    if (open || ring > 0) placeReveal(pos);
     burst.position.set(pos.x, pos.y, -1.5);
     burst.material.uniforms.uAge.value = age;
     burst.material.uniforms.uGlow.value = ring;
@@ -337,7 +343,7 @@ export async function startHero() {
       quality = 1;
       locked = true;
       resize();
-    } else if (fps < 45 && quality > 0.6) {
+    } else if (fps < 52 && quality > 0.6) {
       before ||= fps;
       quality -= 0.15;
       settle = 1;
@@ -393,7 +399,14 @@ export async function startHero() {
     root.classList.remove('gl');
   });
   update(0);
-  renderer.compile(front, camera);
+  // Lets the graphics card prepare in the background, so the page doesn't freeze.
+  // It has to prepare for the surface it will draw on, or the work is done twice.
+  for (const p of pieces) p.mesh.visible = true;
+  renderer.setRenderTarget(composer.renderTarget1);
+  const ready = [renderer.compileAsync(back, camera), renderer.compileAsync(front, camera)];
+  renderer.setRenderTarget(null);
+  await Promise.all(ready);
+  update(0);
   draw();
   root.classList.add('gl');
   run();

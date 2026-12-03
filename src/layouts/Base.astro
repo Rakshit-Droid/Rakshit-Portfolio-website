@@ -1,12 +1,13 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
+import font from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
 interface Props { title?: string; description?: string }
 const { title, description = site.description } = Astro.props;
-const nav = [['/', 'Home'], ['/projects/', 'Projects'], ['/about/', 'About'], ['/contact/', 'Contact']];
+const nav = [['/', 'Home'], ['/projects/', 'Projects'], ['/about/', 'About'], ['/resume/', 'Résumé'], ['/contact/', 'Contact']];
 const path = Astro.url.pathname;
 const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.slice(0, -1)));
 const full = title ? `${title} | ${site.name}` : site.name;
@@ -22,20 +23,31 @@ const full = title ? `${title} | ${site.name}` : site.name;
   <meta property="og:title" content={full}>
   <meta property="og:description" content={description}>
   <meta property="og:type" content="website">
+  <link rel="preload" href={font} as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body class="flex min-h-screen flex-col">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-void focus:p-4">Skip to content</a>
   <header class="absolute inset-x-0 top-0 z-10">
-    <nav aria-label="Main" class="wrap flex flex-wrap items-center gap-x-5 gap-y-1 py-5 sm:gap-x-8">
+    <nav aria-label="Main" class="wrap flex flex-wrap items-center gap-x-3 gap-y-1 py-5 text-[.95rem] sm:gap-x-8 sm:text-[1.0625rem]">
       {nav.map(([href, label]) => (
         <a href={href} aria-current={current(href) ? 'page' : undefined}
           class="py-1 text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-peach aria-[current=page]:underline-offset-8">{label}</a>
       ))}
-      {site.resume && <a href={site.resume} class="py-1 text-muted hover:text-text sm:ml-auto">Résumé</a>}
     </nav>
   </header>
   <main id="main" tabindex="-1" class="flex-1 outline-none"><slot /></main>
   <Footer />
+  <script>
+    // Runs the flowing colours only for text that can be seen.
+    const seen = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('in-view', e.isIntersecting)));
+    document.querySelectorAll('.title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current="page"], .pill.solid, .pill:has(input)').forEach((el) => seen.observe(el));
+    let timer = 0;
+    addEventListener('scroll', () => {
+      if (!timer) document.documentElement.classList.add('scrolling');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { timer = 0; document.documentElement.classList.remove('scrolling'); }, 140);
+    }, { passive: true });
+  </script>
 </body>
 </html>

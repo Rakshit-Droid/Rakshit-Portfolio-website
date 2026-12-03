@@ -7,7 +7,7 @@ const ways = [
   ['Email', site.email, site.email && `mailto:${site.email}`],
   ['LinkedIn', site.linkedin?.replace(/^https:\/\/(www\.)?|\/$/g, ''), site.linkedin],
   ['GitHub', site.github?.replace('https://', ''), site.github],
-  ['Résumé', site.resume && 'Download the PDF', site.resume],
+  ['Résumé', site.resume && 'Read it or save the PDF', site.resume],
 ] as const;
 const missing = [...ways.filter((w) => !w[2]).map((w) => w[0]), ...(site.availability ? [] : ['Availability'])];
 ---

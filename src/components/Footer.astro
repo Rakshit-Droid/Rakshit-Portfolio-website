@@ -5,26 +5,15 @@ import { getProjects, site } from '../data/site';
 
 const projects = (await getProjects()).filter((p) => !p.data.draft).slice(0, 4);
 const columns: { title: string; links: [string, string][] }[] = [
-  { title: 'Pages', links: [['Home', '/'], ['Projects', '/projects/'], ['About', '/about/'], ['Contact', '/contact/']] },
+  { title: 'Pages', links: [['Home', '/'], ['Projects', '/projects/'], ['About', '/about/'], ['Résumé', '/resume/'], ['Contact', '/contact/']] },
   { title: 'Work', links: projects.map((p) => [p.data.title, `/projects/${p.id}/`]) },
   {
     title: 'Elsewhere',
-    links: ([['Email', site.email && `mailto:${site.email}`], ['LinkedIn', site.linkedin], ['GitHub', site.github], ['Résumé', site.resume]] as [string, string | null][])
+    links: ([['Email', site.email && `mailto:${site.email}`], ['LinkedIn', site.linkedin], ['GitHub', site.github]] as [string, string | null][])
       .filter((l): l is [string, string] => !!l[1]),
   },
 ];
 
-const W = 1271, H = 599, BARS = 9;
-// Short at the edges and tallest in the middle.
-const bars = Array.from({ length: BARS }, (_, i) => {
-  const t = Math.abs(i - (BARS - 1) / 2) / ((BARS - 1) / 2);
-  return 0.94 * H * (0.5 + 0.5 * (1 - t ** 1.24));
-});
-// From the floor up, in the hero crystal's colours.
-const stops: [number, string, number?][] = [
-  [0, '#0d0714'], [0.15, '#3a2b96'], [0.27, '#4a86e8'], [0.39, '#c8bbf0'], [0.49, '#fffaf2'],
-  [0.58, '#ffdcb8'], [0.68, '#ff9d5c'], [0.79, '#e0555c'], [0.89, '#8a4fd0', 0.75], [1, '#8a4fd0', 0],
-];
 ---
 <footer class="site-footer relative mt-24">
   <div class="wrap">
@@ -52,17 +41,7 @@ const stops: [number, string, number?][] = [
     </div>
   </div>
   <div class="footer-glow" aria-hidden="true">
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" fill="none">
-      <defs>
-        <linearGradient id="footer-light" x1="0" y1="1" x2="0" y2="0">
-          {stops.map(([at, colour, opacity = 1]) => <stop offset={at} stop-color={colour} stop-opacity={opacity} />)}
-        </linearGradient>
-        <filter id="footer-blur" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="15" /></filter>
-      </defs>
-      <g filter="url(#footer-blur)" fill="url(#footer-light)">
-        {bars.map((h, i) => <rect x={((i - 0.115) * W / BARS).toFixed(1)} y={(H - h).toFixed(1)} width={(W / BARS * 1.23).toFixed(1)} height={(h + 40).toFixed(1)} />)}
-      </g>
-    </svg>
+    <img src="/footer-glow.webp" alt="" width="1271" height="599" decoding="async">
   </div>
 </footer>
 <script>
@@ -70,22 +49,28 @@ const stops: [number, string, number?][] = [
   const glow = document.querySelector<HTMLElement>('.footer-glow')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const REST = 0.045;
-  let waiting = false;
+  let waiting = false, tall = 1, end = 0;
+  // Sizes are read only when they can have changed, not on every scroll.
+  function remeasure() {
+    tall = glow.offsetHeight || 1;
+    end = document.documentElement.scrollHeight - innerHeight;
+    soon();
+  }
   function measure() {
     waiting = false;
     const rises = !calm.matches;
     glow.classList.toggle('rises', rises);
     if (!rises) { glow.style.transform = ''; return; }
-    const h = glow.offsetHeight || 1;
-    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
-    const t = Math.max(0, Math.min(1, (h - left) / h));
-    glow.style.transform = `scaleY(${(REST + (1 - REST) * t).toFixed(4)})`;
+    const t = Math.max(0, Math.min(1, (tall - (end - scrollY)) / tall));
+    const to = `scaleY(${(REST + (1 - REST) * t).toFixed(4)})`;
+    if (to !== glow.style.transform) glow.style.transform = to;
   }
   const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(measure); } };
   addEventListener('scroll', soon, { passive: true });
-  addEventListener('resize', soon, { passive: true });
+  addEventListener('resize', remeasure, { passive: true });
   calm.addEventListener('change', soon);
   // Filters and images change how tall the page is.
-  new ResizeObserver(soon).observe(document.body);
+  new ResizeObserver(remeasure).observe(document.body);
+  remeasure();
   measure();
 </script>

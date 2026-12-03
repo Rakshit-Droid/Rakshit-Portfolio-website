@@ -23,12 +23,12 @@
   .pill { display: inline-block; padding: .7rem 1.25rem; border: 1px solid rgb(255 201 179 / .5); border-radius: 99px; font-weight: 500; cursor: pointer; }
   .pill:hover { background: rgb(255 201 179 / .16); }
   .pill.solid { background: var(--color-peach); border-color: var(--color-peach); color: #1a0d08; }
-  .pill.solid, .pill:has(:checked) { background: linear-gradient(rgb(255 240 232 / .5), rgb(255 226 214 / .5)), var(--color-peach) url(/facets.svg) 0 0 / 22rem; border-color: var(--color-peach); color: #1a0d08; font-weight: 700; }
+  .pill.solid, .pill:has(:checked) { background: linear-gradient(rgb(255 240 232 / .5), rgb(255 226 214 / .5)), var(--color-peach) url(/facets.webp) 0 0 / 22rem; border-color: var(--color-peach); color: #1a0d08; font-weight: 700; }
   .pill.solid:hover { background: #fff; }
   /* A small cut gem: two corners sliced off, with crystal light round the edge. */
   .tech {
     --cut: .6rem; --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-    position: relative; isolation: isolate; display: block; padding: .4rem 1rem; clip-path: var(--shape); background: url(/facets.svg) 0 0 / 20rem;
+    position: relative; isolation: isolate; display: block; padding: .4rem 1rem; clip-path: var(--shape); background: url(/facets.webp) 0 0 / 20rem;
   }
   .tech::before { content: ''; position: absolute; inset: 1px; z-index: -1; clip-path: var(--shape); background: #0b090c; transition: background .25s; }
   .tech:hover::before { background: rgb(11 9 12 / .72); }
@@ -43,7 +43,7 @@
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] {
       --tile: max(11rem, 3.4em);
-      background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .95) 50%, transparent 58%) 0 0 / 300% 100%, url(/facets.svg) 0 0 / var(--tile) calc(var(--tile) * 5 / 7);
+      background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .95) 50%, transparent 58%) 0 0 / 300% 100%, url(/facets.webp) 0 0 / var(--tile) calc(var(--tile) * 5 / 7);
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
       padding-bottom: .18em; margin-bottom: -.18em;
     }
@@ -58,7 +58,7 @@
   .site-footer { padding-bottom: var(--glow); --glow: clamp(15rem, 40vh, 26rem); }
   .footer-glow { position: absolute; z-index: -1; inset: auto 0 0; height: var(--glow); overflow: hidden; pointer-events: none; transform-origin: bottom; }
   .footer-glow.rises { position: fixed; will-change: transform; }
-  .footer-glow svg { display: block; width: 106%; max-width: none; height: 100%; margin-left: -3%; }
+  .footer-glow img { display: block; width: 106%; max-width: none; height: 100%; margin-left: -3%; }
 
   .prose { max-width: 42rem; }
   .prose h2 { margin: 3rem 0 .75rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
@@ -105,8 +105,11 @@
 @media (prefers-reduced-motion: reduce) { #reveal, #reveal.open { transition: none; scale: 1; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { animation: flow 7s linear infinite; }
-  .pill.solid, .pill:has(:checked) { animation: flow-button 14s linear infinite; }
+  .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { animation: flow 7s steps(168) infinite; animation-play-state: paused; }
+  .pill.solid, .pill:has(:checked) { animation: flow-button 14s steps(280) infinite; animation-play-state: paused; }
+  /* Only what is on screen moves, and never while the page is being scrolled. */
+  .in-view { animation-play-state: running !important; }
+  .scrolling .in-view { animation-play-state: paused !important; }
   section:nth-of-type(even) .heading, li:nth-child(even) strong, .prose p:nth-of-type(even) strong { animation-delay: -3.5s; }
   @view-transition { navigation: auto; }
   .card .crystal { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }

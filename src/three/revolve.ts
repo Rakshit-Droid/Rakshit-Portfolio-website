@@ -5,7 +5,7 @@ import { crystalPlanes, solid } from './gem';
 const TURN_TIME = 14; // seconds for one full turn
 
 /** Soft lights standing in for the portrait on Home. They are only ever seen through the glass. */
-function glow(seed: number) {
+export function glow(seed: number) {
   const N = 64, data = new Uint8Array(N * N * 4);
   const spots = [[0.3, 0.72, 0.26, 200, 120, 84], [0.72, 0.6, 0.2, 150, 40, 52], [0.28, 0.28, 0.22, 74, 44, 170], [0.68, 0.24, 0.2, 180, 84, 44]];
   // Each seed gets its own colours. 0 keeps the ones from Home.
@@ -27,7 +27,7 @@ function glow(seed: number) {
   return texture;
 }
 /** The glass crystal from Home, turning on its own axis and nothing else. */
-export function revolve(box: HTMLElement) {
+export async function revolve(box: HTMLElement) {
   const seed = Number(box.dataset.seed);
   const card = box.closest<HTMLElement>('.card');
   const canvas = box.querySelector('canvas')!;
@@ -71,7 +71,7 @@ export function revolve(box: HTMLElement) {
   function resize() {
     const w = box.clientWidth, h = box.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.setSize(w, h, false);
     camera.top = Math.max(tall, (wide * h) / w);
     camera.bottom = -camera.top;
@@ -97,6 +97,7 @@ export function revolve(box: HTMLElement) {
     raf = requestAnimationFrame(frame);
   }
 
+  await renderer.compileAsync(scene, camera);
   resize();
   box.classList.add('live');
   new ResizeObserver(resize).observe(box);

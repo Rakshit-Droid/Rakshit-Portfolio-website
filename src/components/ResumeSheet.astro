@@ -1,0 +1,84 @@
+---
+// The résumé itself: plain text on paper, built from the same details as the rest of the site.
+import { getProjects, site } from '../data/site';
+import { technologies } from '../data/technologies';
+
+const projects = (await getProjects()).filter((p) => !p.data.draft);
+const groups = Object.entries(technologies).filter(([, names]) => names.length);
+const show = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+<article class="sheet" tabindex="-1" aria-label="Résumé">
+  <header class="panel wide top">
+    <h2>{site.name}</h2>
+    <p>{site.line}</p>
+    <ul class="contacts">
+      <li>{site.place}</li>
+      {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      {site.linkedin && <li><a href={site.linkedin}>{show(site.linkedin)}</a></li>}
+      {site.github && <li><a href={site.github}>{show(site.github)}</a></li>}
+    </ul>
+  </header>
+  <section class="panel wide">
+    <h3>Profile</h3>
+    <p>I'm currently pursuing a Master of Computer Applications while exploring the intersection of technology, business and creativity. I enjoy building digital products, experimenting with new technologies and turning ideas into practical solutions.</p>
+  </section>
+  {projects.map(({ data: p }) => (
+    <section class="panel">
+      <h3>{p.title}</h3>
+      <p class="small">{p.type} &middot; {p.date}</p>
+      <p>{p.summary}</p>
+      <p class="small">{p.tools.join(', ')}</p>
+      <p class="small">{p.links.map((l) => <a href={l.url}>{show(l.url)}</a>)}</p>
+    </section>
+  ))}
+  <section class="panel wide">
+    <h3>Technologies</h3>
+    <dl>{groups.map(([g, names]) => <div><dt>{g}</dt><dd>{names.join(', ')}</dd></div>)}</dl>
+  </section>
+  <section class="panel">
+    <h3>Business first-hand</h3>
+    <p>Hands-on experience across accounting, distribution and day-to-day business operations, along with freelancing, content creation, social media management and sales.</p>
+  </section>
+  <section class="panel">
+    <h3>Education</h3>
+    <p>Master of Computer Applications (MCA)<span class="small">Wesley PG College &middot; Currently pursuing</span></p>
+    <p>Bachelor of Computer Applications (BCA)<span class="small">Aurora's Degree College &middot; 2025</span></p>
+  </section>
+</article>
+<style is:global>
+  .sheet { display: grid; grid-template-columns: 1fr 1fr; max-width: 56rem; margin-inline: auto; outline: none; color: #1d1512; }
+  .panel { position: relative; padding: 1.5rem clamp(1.4rem, 4vw, 3.25rem); background: #fdf7f2; min-width: 0; line-height: 1.5; }
+  /* Crystal light left on the paper as each piece unfolds. */
+  .panel::after { content: ''; position: absolute; inset: 0; background: url(/facets.webp) 0 0 / 26rem; opacity: var(--shine, 0); pointer-events: none; }
+  .panel.wide { grid-column: 1 / -1; }
+  .panel.top { padding-top: 3rem; }
+  .panel.top::before { content: ''; position: absolute; inset: 0 0 auto; height: .45rem; background: url(/facets.webp) 0 0 / 22rem; }
+  /* Overlap by a hair, so no dark line shows between the pieces. */
+  .panel { box-shadow: 0 0 0 .6px #fdf7f2; }
+  .panel:nth-last-child(-n + 2) { padding-bottom: 3rem; }
+  .panel h2 { font-size: clamp(2.2rem, 6vw, 3.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .panel h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; }
+  .panel p { margin-top: .4rem; }
+  .panel .small { display: block; font-size: .95rem; color: #66544b; }
+  .panel a { text-decoration: underline; text-decoration-color: #b8694a; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .panel .small a { margin-right: 1rem; }
+  .panel .contacts { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; margin-top: 1rem; font-size: .95rem; }
+  .panel dl { margin-top: .5rem; }
+  .panel dl div { display: grid; grid-template-columns: 11rem 1fr; gap: .1rem 1rem; padding-block: .15rem; }
+  .panel dt { color: #66544b; }
+  @media (max-width: 40rem) { .panel { grid-column: 1 / -1; } .panel:nth-last-child(2) { padding-bottom: 1.5rem; } .panel dl div { grid-template-columns: 1fr; padding-block: .35rem; } }
+  @page { margin: 12mm; }
+  @media print {
+    html, body { background: #fff; }
+    body > header, body > a, .site-footer, .no-print { display: none !important; }
+    .sheet, .sheet .panel { visibility: visible !important; opacity: 1 !important; clip-path: none !important; }
+    .sheet { display: block !important; max-width: none; font-size: 10pt; color: #000; }
+    .panel { padding: 0 0 .8rem !important; background: #fff !important; break-inside: avoid; }
+    .panel::after { display: none; }
+    .panel { box-shadow: none; }
+    .panel.top { padding-top: 1rem !important; }
+    .panel.top::before { height: .25rem; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .panel .small, .panel .contacts { font-size: 9.5pt; }
+    .panel .small, .panel dt { color: #333; }
+  }
+</style>
