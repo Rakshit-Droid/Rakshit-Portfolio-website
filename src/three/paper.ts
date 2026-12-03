@@ -1,5 +1,5 @@
 import { OrthographicCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
-import { crystalPlanes, shatter, solid } from './gem';
+import { cuts, shatter, solid } from './gem';
 import { glass } from './glass';
 import { glow } from './revolve';
 
@@ -46,7 +46,7 @@ export async function paper(root: HTMLElement) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0, 0);
   const scene = new Scene(), camera = new OrthographicCamera(-1, 1, 1, -1, -10, 10);
-  const back = glow(0), planes = crystalPlanes(0);
+  const back = glow(null), planes = cuts.home.planes();
   const whole = glass(solid(planes, false)!, back);
   const shards = shatter(planes)
     .map((s) => { s.geometry.computeBoundingSphere(); return { ...glass(s, back), home: s.centre, size: s.geometry.boundingSphere!.radius }; })

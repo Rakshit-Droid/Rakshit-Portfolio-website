@@ -18,7 +18,7 @@ shots:
   - { image: ../../assets/projects/sitewatch-radar.webp, alt: "Dark radar with a sweeping beam and two glowing points for the portfolio and the chit fund demo, under the words Both sites are working", caption: "The live radar on its first day. Every point is a real check." }
   - { image: ../../assets/projects/sitewatch-history.webp, alt: "Daily history, share of checks passed and response times for both sites, with no incidents", caption: "History builds up below the radar, one bar a day." }
 proves: [Scheduled jobs, Handling failures, Honest reporting]
-seed: 19
+crystal: orb
 order: 4
 draft: false
 ---

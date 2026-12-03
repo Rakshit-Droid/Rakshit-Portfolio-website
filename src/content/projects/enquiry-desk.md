@@ -18,7 +18,7 @@ shots:
   - { image: ../../assets/projects/enquiry-desk-review.webp, alt: "Dashboard showing a refund enquiry flagged for care, with an editable draft reply and Approve and Reject buttons", caption: "A refund request, flagged and waiting for a person. Made-up data, demo mode." }
   - { image: ../../assets/projects/enquiry-desk-sent.webp, alt: "Dashboard showing an approved reply and its history from received to email sent", caption: "An approved reply with its full history. In demo mode the email is saved to a file." }
 proves: [Webhooks and signatures, Job queues and retries, Checking AI output, Testing failures]
-seed: 3
+crystal: tablet
 order: 1
 draft: false
 ---

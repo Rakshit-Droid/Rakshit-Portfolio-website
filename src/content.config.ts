@@ -18,7 +18,7 @@ const projects = defineCollection({
     privateCode: z.boolean().default(false),
     shots: z.array(z.object({ image: image(), alt: z.string(), caption: z.string() })).default([]),
     proves: z.array(z.string()),
-    seed: z.number(),
+    crystal: z.enum(['tablet', 'spire', 'diamond', 'orb', 'kite', 'pyramid']),
     order: z.number(),
     draft: z.boolean().default(true),
     draftReason: z.string().optional(),

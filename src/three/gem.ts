@@ -9,19 +9,55 @@ export interface Solid { planes: Plane[]; centre: Vector3; geometry: ConvexGeome
 
 const plane = (x: number, y: number, z: number, d: number): Plane => ({ n: new Vector3(x, y, z).normalize(), d });
 
-/** A tall, slightly uneven crystal. The same seed always gives the same cut; 0 is the one on Home. */
-export function crystalPlanes(seed = 0): Plane[] {
-  const wobble = [0.02, -0.03, 0.05, -0.01, 0.03, -0.04].map((w, i) => (seed ? 0.07 * Math.sin(seed * 12.9 + i * 78.2) : w));
+/** A ring of n sides through radius r at height y. A positive slope leans them in towards the top. */
+const ring = (n: number, slope: number, r: number, y = 0, turn = 0): Plane[] =>
+  Array.from({ length: n }, (_, i) => {
+    const a = ((i + turn) / n) * Math.PI * 2;
+    return plane(Math.cos(a), slope, Math.sin(a), (r + slope * y) / Math.hypot(1, slope));
+  });
+const top = (y: number) => plane(0, 1, 0, y);
+const bottom = (y: number) => plane(0, -1, 0, y);
+
+/** A tall, slightly uneven crystal: the one on Home. */
+function home(): Plane[] {
   const out: Plane[] = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2, w = wobble[i];
+  [0.02, -0.03, 0.05, -0.01, 0.03, -0.04].forEach((w, i) => {
+    const a = (i / 6) * Math.PI * 2;
     out.push(plane(Math.cos(a), 0.08, Math.sin(a), 0.43 + w));
     out.push(plane(Math.cos(a + 0.12), 0.62 + w, Math.sin(a + 0.12), 0.61 - w * 0.6));
     out.push(plane(Math.cos(a + 0.5), -0.48 + w, Math.sin(a + 0.5), 0.54 + w * 0.5));
+  });
+  return [...out, plane(0.3, 1, 0.14, 0.88)];
+}
+
+/** A thick rectangle with its corners and front edges cut away. */
+function tablet(): Plane[] {
+  const out: Plane[] = [];
+  for (const x of [-1, 1]) {
+    out.push(plane(x, 0, 0, 0.62), plane(0, x, 0, 0.86), plane(0, 0, x, 0.34));
+    for (const y of [-1, 1]) out.push(plane(x, y, 0, 0.85), plane(x, 0, y * 1.1, 0.53), plane(0, x, y * 1.4, 0.68));
   }
-  out.push(plane(0.3, 1, 0.14, 0.88));
   return out;
 }
+
+/** Twelve five-sided faces. */
+function orb(): Plane[] {
+  const g = (1 + Math.sqrt(5)) / 2, out: Plane[] = [];
+  for (const s of [-1, 1]) for (const u of [-1, 1]) out.push(plane(0, s, u * g, 0.7), plane(s, u * g, 0, 0.7), plane(u * g, 0, s, 0.7));
+  return out;
+}
+
+/** Every crystal on the site: its shape, how much of its space it fills, and the colour of the light inside. */
+export const cuts = {
+  home: { planes: home, size: 1, hue: null },
+  tablet: { planes: tablet, size: 0.88, hue: 0.54 },
+  spire: { planes: () => [...ring(4, 0.1, 0.3), ...ring(4, 0.45, 0.24, 0.8), ...ring(4, 0, 0.385, 0, 0.5), ...ring(4, -1.3, 0.3, -0.85, 0.2)], size: 1, hue: 0.88 },
+  diamond: { planes: () => [top(0.42), ...ring(8, 1.15, 0.86, 0.12), ...ring(8, -1.12, 0.84, 0.06, 0.5)], size: 1, hue: 0.22 },
+  orb: { planes: orb, size: 0.74, hue: 0.4 },
+  kite: { planes: () => [...ring(3, 0.8, 0.42, 0.1), ...ring(3, -0.45, 0.42, -0.1, 0.5), top(0.75), bottom(1.1)], size: 0.9, hue: 0.7 },
+  pyramid: { planes: () => [...ring(5, 0.6, 0.5, 0), ...ring(5, -2.2, 0.75, -0.55, 0.5)], size: 0.8, hue: 0.06 },
+} satisfies Record<string, { planes: () => Plane[]; size: number; hue: number | null }>;
+export type Cut = keyof typeof cuts;
 
 function corners(planes: Plane[]): Vector3[] {
   const out: Vector3[] = [];

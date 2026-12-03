@@ -21,5 +21,7 @@ export const kinds = { ai: 'AI', automation: 'Automation', api: 'API', app: 'App
 
 export async function getProjects() {
   const all = await getCollection('projects', ({ data }) => PREVIEW || !data.draft);
+  const used = new Set(all.map((p) => p.data.crystal));
+  if (used.size < all.length) throw new Error('Two projects share a crystal. Give each its own.');
   return all.sort((a, b) => a.data.order - b.data.order);
 }

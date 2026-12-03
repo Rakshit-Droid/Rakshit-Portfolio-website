@@ -18,7 +18,7 @@ shots:
   - { image: ../../assets/projects/neet-companion-home.webp, alt: "NEET Companion home page with the rank predictor", caption: "The free rank predictor on the home page." }
   - { image: ../../assets/projects/neet-companion-list.webp, alt: "Choice-filling section with an example ordered list of colleges marked Reach, Moderate and Safe", caption: "The choice list, the paid part of the product. Example order." }
 proves: [Working with real data, Shipping a product, Pricing decisions]
-seed: 11
+crystal: spire
 order: 2
 draft: false
 ---

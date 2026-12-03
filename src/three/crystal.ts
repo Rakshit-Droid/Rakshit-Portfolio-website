@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { crystalPlanes, shatter, solid, type Solid } from './gem';
+import { cuts, shatter, solid, type Solid } from './gem';
 import * as sh from './crystal-shaders';
 
 const VOID = new Color('#020202');
@@ -87,7 +87,7 @@ export async function startHero() {
     front.add(mesh);
     return mesh;
   }
-  const planes = crystalPlanes();
+  const planes = cuts.home.planes();
   const whole = gem(solid(planes, false)!);
   const pieces = shatter(planes).map((s, i) => ({
     mesh: gem(s), centre: s.centre,

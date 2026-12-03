@@ -18,7 +18,7 @@ shots:
   - { image: ../../assets/projects/chit-fund-today.webp, alt: "Today screen listing who owes money, how much is outstanding and recent payments", caption: "What's owed today and who to remind. Made-up data." }
   - { image: ../../assets/projects/chit-fund-page.webp, alt: "One member's ledger page showing amounts paid, the payout taken in month nine and each monthly line", caption: "One member's page, with their payout and monthly lines. Made-up data." }
 proves: [Money rules in code, Safe corrections, Protecting private data]
-seed: 7
+crystal: diamond
 order: 3
 draft: false
 ---
