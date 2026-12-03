@@ -25,6 +25,17 @@
   .pill.solid { background: var(--color-peach); border-color: var(--color-peach); color: #1a0d08; }
   .pill.solid, .pill:has(:checked) { background: linear-gradient(rgb(255 240 232 / .5), rgb(255 226 214 / .5)), var(--color-peach) url(/facets.svg) 0 0 / 22rem; border-color: var(--color-peach); color: #1a0d08; font-weight: 700; }
   .pill.solid:hover { background: #fff; }
+  /* A small cut gem: two corners sliced off, with crystal light round the edge. */
+  .tech {
+    --cut: .6rem; --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+    position: relative; isolation: isolate; display: block; padding: .4rem 1rem; clip-path: var(--shape); background: url(/facets.svg) 0 0 / 20rem;
+  }
+  .tech::before { content: ''; position: absolute; inset: 1px; z-index: -1; clip-path: var(--shape); background: #0b090c; transition: background .25s; }
+  .tech:hover::before { background: rgb(11 9 12 / .72); }
+  a.tech:focus-visible { outline: none; }
+  a.tech:focus-visible::before { inset: 3px; }
+  a.tech::after { content: ' \2197'; color: var(--color-peach); }
+
   .link { text-decoration: underline; text-decoration-color: var(--color-peach); text-underline-offset: .25em; }
   .note { border: 1px dashed #8a6a3c; border-radius: .5rem; padding: .5rem .8rem; color: #f0c98a; font-size: .95rem; }
 

@@ -1,9 +1,12 @@
 ---
 import Crystal from '../components/Crystal.astro';
 import { getProjects } from '../data/site';
+import { technologies } from '../data/technologies';
 import Base from '../layouts/Base.astro';
 
 const projects = await getProjects();
+const groups = Object.entries(technologies).filter(([, names]) => names.length);
+const usedIn = (name: string) => projects.find((p) => !p.data.draft && p.data.tools.includes(name));
 ---
 <Base title="About" description="About Rakshit Raj: background, education and how I work.">
   <div class="wrap pt-36">
@@ -33,13 +36,35 @@ const projects = await getProjects();
       </section>
       {projects.length > 0 && (
         <section>
-          <h2 class="heading">What I've worked with</h2>
+          <h2 class="heading">What my projects show</h2>
           <ul class="mt-4 space-y-4 text-muted">
             {projects.map((p) => <li><a class="link text-text" href={`/projects/${p.id}/`}>{p.data.title}</a><span class="block">{p.data.proves.join(', ')}</span></li>)}
           </ul>
         </section>
       )}
     </div>
+    {groups.length > 0 && (
+      <section class="mt-20 border-t border-line pt-14" aria-labelledby="tech">
+        <h2 id="tech" class="heading">Technologies I've worked with</h2>
+        <dl class="mt-8 space-y-7">
+          {groups.map(([group, names]) => (
+            <div class="grid gap-x-8 gap-y-3 sm:grid-cols-[11rem_1fr]">
+              <dt class="pt-1.5 text-muted">{group}</dt>
+              <dd>
+                <ul class="flex flex-wrap gap-2.5">
+                  {names.map((name) => {
+                    const project = usedIn(name);
+                    return <li>{project
+                      ? <a class="tech" href={`/projects/${project.id}/`} aria-label={`${name}, used in ${project.data.title}`} title={`Used in ${project.data.title}`}>{name}</a>
+                      : <span class="tech">{name}</span>}</li>;
+                  })}
+                </ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
     <p class="mt-16"><a class="pill solid" href="/contact/">Get in touch</a></p>
   </div>
 </Base>
