@@ -1,8 +1,9 @@
-import { Color, DataTexture, LinearFilter, Matrix3, Matrix4, Mesh, OrthographicCamera, Quaternion, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
-import { gemFrag, gemVert } from './crystal-shaders';
-import { cuts, solid, type Cut } from './gem';
+import { Color, DataTexture, LinearFilter, OrthographicCamera, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
+import { cuts, shatter, solid, type Cut } from './gem';
+import { glass } from './glass';
 
 const TURN_TIME = 14; // seconds for one full turn
+const SWAY = 0.2; // how far broken pieces drift out and back, as a share of the gap
 
 /** Soft lights standing in for the portrait on Home. They are only ever seen through the glass. */
 export function glow(hue: number | null) {
@@ -26,7 +27,7 @@ export function glow(hue: number | null) {
   texture.needsUpdate = true;
   return texture;
 }
-/** A glass crystal, turning on its own axis and nothing else. */
+/** A glass crystal, whole or broken, turning on its own axis. */
 export async function revolve(box: HTMLElement) {
   const cut = cuts[box.dataset.cut as Cut];
   const card = box.closest<HTMLElement>('.card');
@@ -35,37 +36,38 @@ export async function revolve(box: HTMLElement) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0, 0);
 
-  const shape = solid(cut.planes(), false)!;
-  const back = glow(cut.hue);
-  const rot = new Matrix3(), flash = { value: 0 };
-  const mesh = new Mesh(shape.geometry, new ShaderMaterial({
-    vertexShader: gemVert,
-    fragmentShader: gemFrag.replace('gl_FragColor = vec4(c, 1.0);', 'gl_FragColor = vec4(c, 1.0);\n  #include <colorspace_fragment>'),
-    defines: { BOUNCES: 5 },
-    uniforms: {
-      uBack: { value: back }, uPlanes: { value: shape.uniforms }, uCount: { value: shape.count }, uRot: { value: rot },
-      uCentre: { value: new Vector3() }, uSize: { value: 1 }, uAspect: { value: 1 }, uFlash: flash, uTime: { value: 0 },
-    },
-  }));
-  const scene = new Scene().add(mesh);
+  const apart = Number(box.dataset.apart), planes = cut.planes(), back = glow(cut.hue);
+  // Either the whole crystal, or its pieces held apart.
+  const pieces = (apart ? shatter(planes) : [solid(planes, false)!]).map((s) => ({ ...glass(s, back), home: s.centre, points: s.geometry.getAttribute('position') }));
+  const scene = new Scene().add(...pieces.map((s) => s.mesh));
   const camera = new OrthographicCamera(-1, 1, 1, -1, -10, 10);
   // How much room it needs through a whole turn.
-  shape.geometry.computeBoundingBox();
-  const { min, max } = shape.geometry.boundingBox!;
-  let wide = 0;
-  const at = shape.geometry.getAttribute('position');
-  for (let i = 0; i < at.count; i++) wide = Math.max(wide, Math.hypot(at.getX(i), at.getZ(i)));
-  const tall = (max.y - min.y) / 2 + 0.1;
+  let wide = 0, high = -Infinity, low = Infinity;
+  const v = new Vector3();
+  for (const { home, points } of pieces) for (let i = 0; i < points.count; i++) {
+    v.fromBufferAttribute(points, i).addScaledVector(home, 1 + apart * (1 + SWAY));
+    wide = Math.max(wide, Math.hypot(v.x, v.z));
+    high = Math.max(high, v.y);
+    low = Math.min(low, v.y);
+  }
+  const tall = (high - low) / 2 + 0.1;
   wide += 0.24;
-  camera.position.y = (max.y + min.y) / 2;
+  camera.position.y = (high + low) / 2;
 
   const lean = new Quaternion().setFromAxisAngle(new Vector3(0.45, 0, 1).normalize(), -0.2);
-  const up = new Vector3(0, 1, 0), q = new Quaternion(), m4 = new Matrix4();
-  let angle = 0.5, speed = 1, last = 0, raf = 0, onScreen = true, lost = false;
+  const up = new Vector3(0, 1, 0), q = new Quaternion();
+  let angle = 0.5, speed = 1, flash = 0, time = 0, last = 0, raf = 0, onScreen = true, lost = false;
 
   function draw() {
-    mesh.quaternion.copy(lean).multiply(q.setFromAxisAngle(up, angle));
-    rot.setFromMatrix4(m4.makeRotationFromQuaternion(mesh.quaternion));
+    const gap = apart * (1 + SWAY * Math.sin(time * 0.8));
+    for (const { mesh, u, sync, home } of pieces) {
+      mesh.quaternion.copy(lean).multiply(q.setFromAxisAngle(up, angle));
+      // Each piece is lit as if it were still in place, so the colours run on across the gaps.
+      mesh.position.copy(home).applyQuaternion(mesh.quaternion);
+      u.uFlash.value = flash;
+      sync(1);
+      mesh.position.multiplyScalar(1 + gap);
+    }
     renderer.render(scene, camera);
   }
   function resize() {
@@ -73,7 +75,7 @@ export async function revolve(box: HTMLElement) {
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.setSize(w, h, false);
-    camera.top = Math.max(tall, (wide * h) / w) / cut.size;
+    camera.top = Math.max(tall, (wide * h) / w) / (apart ? 1 : cut.size);
     camera.bottom = -camera.top;
     camera.right = camera.top * w / h;
     camera.left = -camera.right;
@@ -85,8 +87,9 @@ export async function revolve(box: HTMLElement) {
     const dt = Math.min((t - last) / 1000, 0.1), lit = card?.matches(':hover, :focus-within') ? 1 : 0;
     // Pointing at a project makes its crystal spin faster and light up.
     speed += ((lit ? 3.2 : 1) - speed) * (1 - Math.exp(-dt * 4));
-    flash.value += (lit * 0.14 - flash.value) * (1 - Math.exp(-dt * 5));
+    flash += (lit * 0.14 - flash) * (1 - Math.exp(-dt * 5));
     angle = (angle + (dt * speed * Math.PI * 2) / TURN_TIME) % (Math.PI * 2);
+    time += dt;
     last = t;
     draw();
   }

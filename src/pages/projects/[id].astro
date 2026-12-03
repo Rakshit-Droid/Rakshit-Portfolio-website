@@ -23,7 +23,7 @@ const { Content } = await render(project);
         {data.links.length > 0 && <p class="mt-8 flex flex-wrap gap-3">{data.links.map((l, i) => <a class:list={['pill', { solid: i === 0 }]} href={l.url}>{l.label}</a>)}</p>}
         {data.privateCode && <p class="mt-5 max-w-[46ch] text-muted">The code is private because this is a live product. Happy to walk through how it works.</p>}
       </div>
-      <Crystal cut={data.crystal} class="mx-auto h-72 w-full max-w-xs md:h-96" />
+      <Crystal cut={data.crystal} apart={0.85} class="mx-auto h-80 w-full max-w-sm md:h-[26rem]" />
     </div>
 
     <dl class="mt-16 grid gap-8 border-y border-line py-8 md:grid-cols-3">
