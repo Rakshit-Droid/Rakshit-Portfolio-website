@@ -1,0 +1,15 @@
+---
+// The glass crystal from Home, slowly revolving. The drawn one shows first, and stays if 3D isn't available.
+import Gem from './Gem.astro';
+
+interface Props { class?: string }
+---
+<div class:list={['crystal', Astro.props.class]}>
+  <Gem tilt={0.15} class="h-full w-full" />
+  <canvas aria-hidden="true"></canvas>
+</div>
+<script>
+  import('../three/revolve').then(({ revolve }) => {
+    document.querySelectorAll<HTMLElement>('.crystal').forEach(revolve);
+  }).catch((err) => console.warn('3D is not available, showing the still version.', err));
+</script>

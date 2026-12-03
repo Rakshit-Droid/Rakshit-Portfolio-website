@@ -32,6 +32,12 @@
   .prose p { margin: 1rem 0; color: #ead8cf; }
   .prose strong { color: var(--color-text); }
 
+  .crystal { position: relative; }
+  .crystal canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+  .crystal.live canvas { opacity: 1; }
+  .crystal svg { transition: opacity .6s; }
+  .crystal.live svg { opacity: 0; }
+
   .hero { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; }
   .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; touch-action: pan-y; }
   .gl .hero canvas { opacity: 1; }
