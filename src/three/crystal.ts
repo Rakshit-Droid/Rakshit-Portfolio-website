@@ -12,7 +12,7 @@ import { crystalPlanes, shatter, solid, type Solid } from './gem';
 import * as sh from './crystal-shaders';
 
 const VOID = new Color('#020202');
-const BROKEN_FOR = 1.5; // seconds the pieces hang apart
+const OPEN_FOR = 7; // seconds a message stays before the crystal closes over it
 const FREE_FOR = 2.6; // seconds it flies after a throw before it drifts again
 const DRIFT = 0.24; // top speed while wandering; the hero is 2 units tall
 const IDLE_SPIN = new Vector3(0.05, 0.32, 0.03);
@@ -23,6 +23,8 @@ export async function startHero() {
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const img = document.querySelector<HTMLImageElement>('.portrait')!;
   const button = document.querySelector<HTMLButtonElement>('#poke')!;
+  const reveal = document.querySelector<HTMLElement>('#reveal')!;
+  const messages = [...reveal.querySelectorAll<HTMLElement>('[data-message]')];
   const stats = document.querySelector<HTMLOutputElement>('#stats')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const showStats = new URLSearchParams(location.search).has('stats');
@@ -44,6 +46,13 @@ export async function startHero() {
   }));
   portrait.position.z = -2;
   back.add(portrait);
+
+  const burst = new Mesh(new PlaneGeometry(3, 3), new ShaderMaterial({
+    vertexShader: sh.quadVert, fragmentShader: sh.burstFrag, transparent: true, blending: AdditiveBlending, depthWrite: false,
+    uniforms: { uAge: { value: 99 }, uGlow: { value: 0 } },
+  }));
+  burst.position.z = -1.5;
+  back.add(burst);
 
   const COUNT = 220;
   const dustPos = new Float32Array(COUNT * 3), seeds = new Float32Array(COUNT);
@@ -81,6 +90,7 @@ export async function startHero() {
     mesh: gem(s), centre: s.centre,
     out: s.centre.clone().normalize().multiply(new Vector3(1, 0.8, 0.5)),
     axis: new Vector3(Math.sin(i * 2.1), Math.cos(i * 1.7), Math.sin(i * 3.3)).normalize(),
+    orbit: (i / 14) * Math.PI * 2 + 0.2 * Math.sin(i * 5.1), wide: 0.86 + 0.3 * ((i * 0.382) % 1),
     far: 0.75 + 0.45 * ((i * 0.618) % 1),
   }));
 
@@ -102,6 +112,8 @@ export async function startHero() {
   let aimUntil = 0;
   const turn = new Quaternion(), spin = IDLE_SPIN.clone();
   let onScreen = true, scrolled = 0;
+  const spot = new Vector2(), orbit = new Vector2();
+  let open = false, closeAt = 0, next = 0, ring = 0;
   let held = false, letGo = -Infinity, brokeAt = -Infinity, apart = 0, apartVel = 0;
   const hand = new Vector2(), downAt = new Vector2();
   let downTime = 0, dragged = false;
@@ -128,29 +140,55 @@ export async function startHero() {
     portrait.position.y = narrow ? 1 - height / 2 : 0;
     portrait.material.uniforms.uNarrow.value = narrow ? 1 : 0;
     size = sizeU.value = narrow ? Math.min(0.3, aspect * 0.55) : 0.46;
+    // Where a message appears: the empty space above the name, or the upper middle on phones.
+    spot.set(narrow ? 0 : -aspect * 0.45, narrow ? 0.32 : 0.42);
+    orbit.set(narrow ? aspect * 0.86 : Math.min(0.62, aspect * 0.46), narrow ? 0.4 : 0.42);
     home.set(portrait.position.x - portrait.scale.x * (narrow ? 0.27 : 0.4), portrait.position.y + height * (narrow ? 0.2 : 0.15));
   }
 
   const room = () => new Vector2(Math.max(0, aspect - size * 0.6), Math.max(0, 1 - size * 0.75));
   // Leans towards the outside, so it doesn't keep hanging around the middle.
-  const spot = () => { const n = Math.random() * 2 - 1; return Math.sign(n) * Math.abs(n) ** 0.45; };
+  const outer = () => { const n = Math.random() * 2 - 1; return Math.sign(n) * Math.abs(n) ** 0.45; };
   /** Picks somewhere new to float to, far enough away to be worth the trip. */
   function wander() {
     const r = room();
     for (let i = 0; i < 12; i++) {
-      aim.set(spot() * r.x, spot() * r.y);
+      aim.set(outer() * r.x, outer() * r.y);
       if (narrow) aim.y = Math.max(aim.y, -0.1); // below this it fades out behind the words
       if (aim.distanceTo(pos) > Math.min(0.7, r.length() * 0.6)) break;
     }
     aimUntil = now + 14;
   }
 
+  /** Breaks the crystal open on the next message. Breaking it again moves to the one after. */
   function breakIt() {
-    if (apart > 0.05) return;
+    if (!open && ring > 0.3) return;
+    messages.forEach((m, i) => { m.hidden = i !== next; });
+    next = (next + 1) % messages.length;
+    open = true;
+    clearTimeout(hiding);
+    reveal.classList.add('open');
+    button.textContent = calm.matches ? 'See another' : 'Break it again';
+    if (calm.matches) return placeReveal(spot);
+    held = false;
+    closeAt = now + OPEN_FOR;
     brokeAt = now;
     apartVel = 5.5;
     spin.multiplyScalar(0.6);
   }
+
+  let hiding = 0;
+  function close() {
+    if (!open) return;
+    open = false;
+    reveal.classList.remove('open');
+    hiding = window.setTimeout(() => messages.forEach((m) => { m.hidden = true; }), 400);
+  }
+  function placeReveal(at: Vector2) {
+    reveal.style.left = `${(at.x / aspect + 1) * 50}%`;
+    reveal.style.top = `${(1 - at.y) * 50}%`;
+  }
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
   const toWorld = (e: PointerEvent) => {
     const r = hero.getBoundingClientRect();
@@ -160,6 +198,10 @@ export async function startHero() {
 
   hero.addEventListener('pointerdown', (e) => {
     if (calm.matches || e.button !== 0 || (e.target as Element).closest('a, button')) return;
+    if (open) {
+      if (!reveal.contains(e.target as Node)) close();
+      return;
+    }
     const p = toWorld(e);
     if (!over(p)) return;
     e.preventDefault();
@@ -176,7 +218,7 @@ export async function startHero() {
     if (held) {
       hand.copy(p);
       if (p.distanceTo(downAt) > 0.04) dragged = true;
-    } else if (!calm.matches) {
+    } else if (!calm.matches && !open) {
       hero.style.cursor = over(p) ? 'grab' : '';
       // Brushing past gives it a nudge.
       if (over(p)) spin.add(new Vector3(e.movementY, e.movementX, 0).multiplyScalar(0.006));
@@ -205,7 +247,10 @@ export async function startHero() {
   function update(dt: number) {
     now += dt;
     time.value = now;
-    if (held) {
+    if (open) {
+      vel.x += ((spot.x - pos.x) * 16 - vel.x * 7) * dt;
+      vel.y += ((spot.y - pos.y) * 16 - vel.y * 7) * dt;
+    } else if (held) {
       vel.x += ((hand.x - pos.x) * 150 - vel.x * 20) * dt;
       vel.y += ((hand.y - pos.y) * 150 - vel.y * 20) * dt;
     } else if (now - letGo < FREE_FOR) {
@@ -232,17 +277,30 @@ export async function startHero() {
     const angle = spin.length() * dt;
     if (angle > 0) turn.premultiply(q.setFromAxisAngle(v3.copy(spin).normalize(), angle)).normalize();
 
-    const poked = now - brokeAt < BROKEN_FOR, pulled = Math.max(0, scrolled - 0.15) * 1.5;
-    const open = poked || pulled > 0, goal = Math.max(poked ? 1 : 0, pulled);
-    apartVel += ((goal - apart) * (open ? 16 : 34) - apartVel * (open ? 6.5 : 5)) * dt;
+    // Reading or tabbing into the message keeps it open.
+    if (open && (reveal.matches(':hover') || reveal.contains(document.activeElement))) closeAt = Math.max(closeAt, now + 2);
+    if (open && (now > closeAt || scrolled > 0.45)) close();
+    // Shards burst out first, then settle into a ring around the message.
+    const age = now - brokeAt;
+    ring += ((open && age > 0.25 ? 1 : 0) - ring) * (1 - Math.exp(-dt * (open ? 2.6 : 4)));
+    if (!open && ring < 0.01) ring = 0;
+    placeReveal(pos);
+    burst.position.set(pos.x, pos.y, -1.5);
+    burst.material.uniforms.uAge.value = age;
+    burst.material.uniforms.uGlow.value = ring;
+    burst.visible = age < 6 || ring > 0;
+
+    const pulled = Math.max(0, scrolled - 0.15) * 1.5;
+    const wide = open || pulled > 0, goal = Math.max(open ? 1 : ring > 0.05 ? 0.15 : 0, pulled);
+    apartVel += ((goal - apart) * (wide ? 16 : 34) - apartVel * (wide ? 6.5 : 5)) * dt;
     apart += apartVel * dt;
-    if (!open && apart <= 0.004) {
+    if (!wide && ring === 0 && apart <= 0.004) {
       if (apartVel < -0.05) flash.value = 1; // the click as it joins up
       apart = apartVel = 0;
     }
     flash.value *= Math.exp(-dt * 4);
 
-    const broken = apart > 0.004;
+    const broken = apart > 0.004 || ring > 0;
     whole.visible = !broken;
     place(whole, v3.set(pos.x, pos.y, 0), turn);
     for (const p of pieces) {
@@ -250,6 +308,8 @@ export async function startHero() {
       if (!broken) continue;
       const own = new Quaternion().setFromAxisAngle(p.axis, apart * (0.9 + 0.25 * Math.sin(now * 0.8 + p.far * 9)));
       const at = p.centre.clone().addScaledVector(p.out, apart * p.far).multiplyScalar(size).applyQuaternion(turn);
+      const a = p.orbit + now * 0.22;
+      at.lerp(v3.set(Math.cos(a) * orbit.x * p.wide, Math.sin(a) * orbit.y * p.wide, at.z * 0.3), ring);
       place(p.mesh, at.add(new Vector3(pos.x, pos.y, 0)), turn.clone().multiply(own));
     }
   }
@@ -297,7 +357,10 @@ export async function startHero() {
   function run() {
     cancelAnimationFrame(raf);
     root.classList.toggle('still', calm.matches);
+    if (!open) button.textContent = calm.matches ? 'See what’s inside' : 'Break the crystal';
     if (calm.matches) {
+      close();
+      ring = 0;
       pos.copy(home);
       vel.set(0, 0);
       apart = apartVel = flash.value = 0;
@@ -345,7 +408,7 @@ export async function startHero() {
         for (let i = 0; i < n; i++) { draw(); wait(); }
         return { ms: (performance.now() - t) / n, size: buffer.toArray() };
       },
-      heroState: () => ({ pos: pos.toArray(), vel: vel.length(), spin: spin.length(), apart, held, pieces: pieces.length, home: home.toArray(), quality }),
+      heroState: () => ({ pos: pos.toArray(), vel: vel.length(), open, ring, spin: spin.length(), apart, held, pieces: pieces.length, home: home.toArray(), quality }),
       // Moves the scene on by itself, for checks while the page is in the background.
       heroStep(seconds: number) { for (let t = 0; t < seconds; t += 1 / 60) update(1 / 60); draw(); },
     });

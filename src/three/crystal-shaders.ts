@@ -28,6 +28,22 @@ export const dustFrag = /* glsl */ `
 varying float vA;
 void main() { gl_FragColor = vec4(vec3(1.0, 0.93, 0.89), smoothstep(0.5, 0.1, length(gl_PointCoord - 0.5)) * vA); }`;
 
+// The light let out when the crystal breaks: a core, rays, and a rainbow ring racing outwards.
+export const burstFrag = /* glsl */ `
+uniform float uAge, uGlow; varying vec2 vUv;
+vec3 rainbow(float t) { return clamp(abs(fract(t + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); }
+void main() {
+  vec2 p = (vUv - 0.5) * 2.0;
+  float r = length(p), a = atan(p.y, p.x), fade = smoothstep(1.0, 0.6, r);
+  float hit = exp(-uAge * 2.4);
+  float rays = pow(0.5 + 0.5 * sin(a * 9.0 + uAge * 0.6), 6.0) + 0.6 * pow(0.5 + 0.5 * sin(a * 14.0 - uAge * 0.4 + 1.3), 9.0);
+  vec3 c = vec3(1.0, 0.86, 0.76) * (exp(-r * 7.0) * hit * 2.2 + rays * exp(-r * 4.0) * hit * 0.9);
+  float d = (r - uAge * 0.62) / 0.11;
+  c += rainbow(0.02 + 0.8 * clamp(d * 0.5 + 0.5, 0.0, 1.0)) * exp(-d * d * 2.0) * exp(-uAge * 1.7) * 0.8;
+  c += mix(vec3(0.42, 0.3, 0.8), vec3(0.9, 0.5, 0.36), 0.5 + 0.5 * sin(a + uAge * 0.5)) * exp(-pow((r - 0.42) / 0.16, 2.0)) * uGlow * 0.022;
+  gl_FragColor = vec4(c * fade, 1.0);
+}`;
+
 export const gemVert = /* glsl */ `
 varying vec3 vP; varying vec3 vNo;
 void main() { vP = position; vNo = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
