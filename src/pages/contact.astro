@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 
 const ways = [
   ['Email', site.email, site.email && `mailto:${site.email}`],
-  ['LinkedIn', site.linkedin?.replace(/^https:\/\/(www\.)?/, ''), site.linkedin],
+  ['LinkedIn', site.linkedin?.replace(/^https:\/\/(www\.)?|\/$/g, ''), site.linkedin],
   ['GitHub', site.github?.replace('https://', ''), site.github],
   ['Résumé', site.resume && 'Download the PDF', site.resume],
 ] as const;

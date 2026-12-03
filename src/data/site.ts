@@ -12,7 +12,7 @@ export const site = {
   github: 'https://github.com/Rakshit-Droid' as string | null,
   // Fill these in once confirmed. Empty ones are left off the built site.
   email: null as string | null,
-  linkedin: null as string | null,
+  linkedin: 'https://www.linkedin.com/in/rakshitraj27/' as string | null,
   resume: null as string | null,
   availability: null as string | null,
 };

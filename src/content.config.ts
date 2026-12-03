@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     summary: z.string(),
     type: z.string(),
@@ -14,6 +14,9 @@ const projects = defineCollection({
     part: z.string(),
     steps: z.array(z.object({ name: z.string(), text: z.string() })),
     links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
+    // Set when the code can't be shared, so visitors aren't left looking for it.
+    privateCode: z.boolean().default(false),
+    shots: z.array(z.object({ image: image(), alt: z.string(), caption: z.string() })).default([]),
     proves: z.array(z.string()),
     seed: z.number(),
     order: z.number(),

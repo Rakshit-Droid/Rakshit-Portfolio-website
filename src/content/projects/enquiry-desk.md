@@ -7,18 +7,20 @@ kinds: [ai, automation, api]
 tools: [TypeScript, Node.js, Fastify, SQLite, Zod, Gemini API]
 part: My own project, built with Claude Code. The coaching centre and every sample enquiry are made up.
 steps:
-  - { name: Arrive, text: A form or signed webhook sends an enquiry. Sending it twice saves it once. }
-  - { name: Sort, text: A model suggests a category, urgency and draft reply in a fixed shape. }
-  - { name: Check, text: Separate rules flag money, complaints, health, legal and urgent messages. }
-  - { name: Approve, text: A person edits, approves or rejects. Nothing is sent without them. }
-  - { name: Send, text: The reply goes out. If the result is unclear, a person checks instead of the system sending again. }
+  - { name: Arrive, text: "A form or signed webhook sends an enquiry. Sending it twice saves it once." }
+  - { name: Sort, text: "A model suggests a category, urgency and draft reply in a fixed shape." }
+  - { name: Check, text: "Separate rules flag money, complaints, health, legal and urgent messages." }
+  - { name: Approve, text: "A person edits, approves or rejects. Nothing is sent without them." }
+  - { name: Send, text: "The reply goes out. If the result is unclear, a person checks instead of the system sending again." }
 links:
-  - { label: Code on GitHub, url: "https://github.com/Rakshit-Droid/enquiry-desk" }
+  - { label: View code, url: "https://github.com/Rakshit-Droid/enquiry-desk" }
+shots:
+  - { image: ../../assets/projects/enquiry-desk-review.webp, alt: "Dashboard showing a refund enquiry flagged for care, with an editable draft reply and Approve and Reject buttons", caption: "A refund request, flagged and waiting for a person. Made-up data, demo mode." }
+  - { image: ../../assets/projects/enquiry-desk-sent.webp, alt: "Dashboard showing an approved reply and its history from received to email sent", caption: "An approved reply with its full history. In demo mode the email is saved to a file." }
 proves: [Webhooks and signatures, Job queues and retries, Checking AI output, Testing failures]
 seed: 3
 order: 1
-draft: true
-draftReason: Publish once you can walk through the project.
+draft: false
 ---
 
 ## The problem
