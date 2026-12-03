@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/global.css';
+import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
 interface Props { title?: string; description?: string }
@@ -35,13 +36,6 @@ const full = title ? `${title} | ${site.name}` : site.name;
     </nav>
   </header>
   <main id="main" tabindex="-1" class="flex-1 outline-none"><slot /></main>
-  <footer class="mt-24 border-t border-line">
-    <div class="wrap flex flex-wrap gap-x-8 gap-y-2 py-8 text-muted">
-      <span>{site.name}</span>
-      {site.github && <a class="hover:text-text" href={site.github}>GitHub</a>}
-      {site.linkedin && <a class="hover:text-text" href={site.linkedin}>LinkedIn</a>}
-      <a class="hover:text-text" href="/contact/">Contact</a>
-    </div>
-  </footer>
+  <Footer />
 </body>
 </html>

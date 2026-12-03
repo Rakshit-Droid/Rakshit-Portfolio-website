@@ -41,7 +41,7 @@
 
   /* Bold and highlighted text is cut from crystal. The extra padding keeps the tails of letters like j and g. */
   @supports (background-clip: text) or (-webkit-background-clip: text) {
-    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, nav [aria-current='page'] {
+    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] {
       --tile: max(11rem, 3.4em);
       background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .95) 50%, transparent 58%) 0 0 / 300% 100%, url(/facets.svg) 0 0 / var(--tile) calc(var(--tile) * 5 / 7);
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -51,8 +51,14 @@
     main strong.block { padding-bottom: 0; margin-bottom: 0; }
   }
   @media (forced-colors: active) {
-    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, nav [aria-current='page'] { background: none; -webkit-text-fill-color: currentcolor; }
+    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { background: none; -webkit-text-fill-color: currentcolor; }
   }
+
+  /* Room below the links for the light to rise into. It sits behind everything, so it never covers text. */
+  .site-footer { padding-bottom: var(--glow); --glow: clamp(15rem, 40vh, 26rem); }
+  .footer-glow { position: absolute; z-index: -1; inset: auto 0 0; height: var(--glow); overflow: hidden; pointer-events: none; transform-origin: bottom; }
+  .footer-glow.rises { position: fixed; will-change: transform; }
+  .footer-glow svg { display: block; width: 106%; max-width: none; height: 100%; margin-left: -3%; }
 
   .prose { max-width: 42rem; }
   .prose h2 { margin: 3rem 0 .75rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
@@ -99,7 +105,7 @@
 @media (prefers-reduced-motion: reduce) { #reveal, #reveal.open { transition: none; scale: 1; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, nav [aria-current='page'] { animation: flow 7s linear infinite; }
+  .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { animation: flow 7s linear infinite; }
   .pill.solid, .pill:has(:checked) { animation: flow-button 14s linear infinite; }
   section:nth-of-type(even) .heading, li:nth-child(even) strong, .prose p:nth-of-type(even) strong { animation-delay: -3.5s; }
   @view-transition { navigation: auto; }
