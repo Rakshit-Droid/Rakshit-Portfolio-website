@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #020202;
+  --color-text: #fff3ec;
+  --color-muted: #cbb3a9;
+  --color-peach: #ffc9b3;
+  --color-line: #3a2d29;
+  --font-sans: 'Hanken Grotesk Variable', sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-void); color: var(--color-text); color-scheme: dark; scroll-padding-top: 2rem; }
+  body { font-size: 1.0625rem; line-height: 1.6; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-peach); outline-offset: 4px; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.25rem, 6vw, 6rem); }
+  .title { font-size: clamp(2.75rem, 7vw, 6rem); line-height: .95; letter-spacing: -.04em; font-weight: 800; }
+  .heading { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.1; letter-spacing: -.025em; font-weight: 700; }
+  .pill { display: inline-block; padding: .7rem 1.25rem; border: 1px solid rgb(255 201 179 / .5); border-radius: 99px; font-weight: 500; cursor: pointer; }
+  .pill:hover { background: rgb(255 201 179 / .16); }
+  .pill.solid { background: var(--color-peach); border-color: var(--color-peach); color: #1a0d08; }
+  .pill.solid:hover { background: #fff; }
+  .link { text-decoration: underline; text-decoration-color: var(--color-peach); text-underline-offset: .25em; }
+  .note { border: 1px dashed #8a6a3c; border-radius: .5rem; padding: .5rem .8rem; color: #f0c98a; font-size: .95rem; }
+
+  .prose { max-width: 42rem; }
+  .prose h2 { margin: 3rem 0 .75rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
+  .prose p { margin: 1rem 0; color: #ead8cf; }
+  .prose strong { color: var(--color-text); }
+
+  .hero { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; touch-action: pan-y; }
+  .gl .hero canvas { opacity: 1; }
+  .portrait {
+    position: absolute; right: 3%; bottom: 0; height: 100%; width: auto; max-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 25%, #000 85%, transparent);
+  }
+  /* Transparent, not hidden, so screen readers still find the photo's description. */
+  .gl .portrait { opacity: 0; }
+  .words { position: absolute; left: clamp(1.25rem, 6vw, 6rem); bottom: clamp(2rem, 9vh, 5.5rem); max-width: 34rem; pointer-events: none; }
+  .words a, .words button { pointer-events: auto; }
+  .words h1 { font-size: clamp(3.5rem, 9vw, 8.5rem); line-height: .86; letter-spacing: -.045em; font-weight: 800; }
+  .words h1 span { display: block; font-weight: 300; }
+  html:not(.gl) #poke, .still #poke { display: none; }
+  @media (max-aspect-ratio: 1/1) {
+    .portrait { right: 50%; transform: translateX(50%); bottom: auto; top: 0; height: 66%; }
+    .hero::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, var(--color-void) 55%); pointer-events: none; }
+    .words { z-index: 1; bottom: 2rem; right: 1.25rem; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .card svg { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .card:hover svg, .card:focus-within svg { transform: rotate(9deg) scale(1.06); }
+}

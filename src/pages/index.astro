@@ -1,0 +1,44 @@
+---
+import portrait from '../assets/portrait.webp';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects, site } from '../data/site';
+import Base from '../layouts/Base.astro';
+
+const projects = (await getProjects()).slice(0, 3);
+---
+<Base>
+  <section class="hero" aria-label="Introduction">
+    <img class="portrait" src={portrait.src} width={portrait.width} height={portrait.height} alt="Rakshit Raj, in a black roll-neck, looking at the camera">
+    <canvas aria-hidden="true"></canvas>
+    <div class="words">
+      <h1><span>Rakshit</span> Raj</h1>
+      <p class="my-6 max-w-[24ch] text-xl leading-snug text-muted">{site.line}</p>
+      <div class="flex flex-wrap gap-3">
+        <a class="pill solid" href="/projects/">See my projects</a>
+        {site.resume && <a class="pill" href={site.resume}>Résumé</a>}
+        <button class="pill" type="button" id="poke">Break the crystal</button>
+      </div>
+    </div>
+    <output id="stats" class="absolute left-5 top-16 text-sm text-muted" hidden></output>
+  </section>
+
+  <section class="wrap pt-24" aria-labelledby="work">
+    <h2 id="work" class="heading mb-8">What's inside</h2>
+    {projects.map((project) => <ProjectCard project={project} />)}
+    {!projects.length && <p class="max-w-[46ch] border-t border-line py-10 text-lg text-muted">Project write-ups are on the way. Until then, you can look at my code on <a class="link" href={site.github}>GitHub</a>.</p>}
+    {projects.length > 0 && <p class="border-t border-line pt-8"><a class="link" href="/projects/">See every project</a></p>}
+  </section>
+
+  <section class="wrap pt-24" aria-labelledby="me">
+    <h2 id="me" class="heading">A bit about me</h2>
+    <p class="mt-4 max-w-[54ch] text-lg text-muted">I'm studying for a Master of Computer Applications in Hyderabad, after a bachelor's in the same field. I spent about a year helping run my family's business, and I like building things that take work off people's hands.</p>
+    <p class="mt-8 flex flex-wrap gap-3"><a class="pill" href="/about/">More about me</a><a class="pill" href="/contact/">Get in touch</a></p>
+  </section>
+</Base>
+<script>
+  // The page is already complete as HTML. 3D is added on top, and any failure leaves the plain version showing.
+  import('../three/crystal').then(({ startHero }) => startHero()).catch((err) => {
+    document.documentElement.classList.remove('gl');
+    console.warn('3D is not available, showing the still version.', err);
+  });
+</script>

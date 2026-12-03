@@ -9,9 +9,9 @@ export interface Solid { planes: Plane[]; centre: Vector3; geometry: ConvexGeome
 
 const plane = (x: number, y: number, z: number, d: number): Plane => ({ n: new Vector3(x, y, z).normalize(), d });
 
-/** A tall, slightly uneven crystal. Fixed numbers keep it the same on every visit. */
-export function crystalPlanes(): Plane[] {
-  const wobble = [0.02, -0.03, 0.05, -0.01, 0.03, -0.04];
+/** A tall, slightly uneven crystal. The same seed always gives the same cut; 0 is the one on Home. */
+export function crystalPlanes(seed = 0): Plane[] {
+  const wobble = [0.02, -0.03, 0.05, -0.01, 0.03, -0.04].map((w, i) => (seed ? 0.07 * Math.sin(seed * 12.9 + i * 78.2) : w));
   const out: Plane[] = [];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2, w = wobble[i];
@@ -38,6 +38,19 @@ function corners(planes: Plane[]): Vector3[] {
         if (planes.every((q) => q.n.dot(p) <= q.d + 1e-5) && !out.some((o) => o.distanceTo(p) < 1e-4)) out.push(p);
       }
   return out;
+}
+
+/** Each flat side with its corners in order around the edge, for drawing without 3D. */
+export function sides(planes: Plane[]): { n: Vector3; points: Vector3[] }[] {
+  const pts = corners(planes);
+  return planes.flatMap(({ n, d }) => {
+    const on = pts.filter((p) => Math.abs(n.dot(p) - d) < 1e-4);
+    if (on.length < 3) return [];
+    const mid = on.reduce((s, p) => s.add(p), new Vector3()).divideScalar(on.length);
+    const u = on[0].clone().sub(mid).normalize(), v = n.clone().cross(u);
+    const angle = (p: Vector3) => { const r = p.clone().sub(mid); return Math.atan2(r.dot(v), r.dot(u)); };
+    return [{ n, points: on.sort((a, b) => angle(a) - angle(b)) }];
+  });
 }
 
 /** Builds the drawable shape, moved so its middle is at the origin. Returns null for slivers. */

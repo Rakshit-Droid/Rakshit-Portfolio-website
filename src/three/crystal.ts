@@ -25,7 +25,6 @@ export async function startHero() {
   const stats = document.querySelector<HTMLOutputElement>('#stats')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const showStats = new URLSearchParams(location.search).has('stats');
-  button.textContent = 'Break the crystal';
 
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setClearColor(VOID);
@@ -99,6 +98,7 @@ export async function startHero() {
   let aspect = 1, narrow = false, size = 0.4, quality = 1, now = 0;
   const buffer = new Vector2(), home = new Vector2(), pos = new Vector2(), vel = new Vector2();
   const turn = new Quaternion(), spin = IDLE_SPIN.clone();
+  let onScreen = true, scrolled = 0;
   let held = false, letGo = -Infinity, brokeAt = -Infinity, apart = 0, apartVel = 0;
   const hand = new Vector2(), downAt = new Vector2();
   let downTime = 0, dragged = false;
@@ -211,8 +211,9 @@ export async function startHero() {
     const angle = spin.length() * dt;
     if (angle > 0) turn.premultiply(q.setFromAxisAngle(v3.copy(spin).normalize(), angle)).normalize();
 
-    const open = now - brokeAt < BROKEN_FOR;
-    apartVel += ((open ? 1 - apart : -apart) * (open ? 16 : 34) - apartVel * (open ? 6.5 : 5)) * dt;
+    const poked = now - brokeAt < BROKEN_FOR, pulled = Math.max(0, scrolled - 0.15) * 1.5;
+    const open = poked || pulled > 0, goal = Math.max(poked ? 1 : 0, pulled);
+    apartVel += ((goal - apart) * (open ? 16 : 34) - apartVel * (open ? 6.5 : 5)) * dt;
     apart += apartVel * dt;
     if (!open && apart <= 0.004) {
       if (apartVel < -0.05) flash.value = 1; // the click as it joins up
@@ -283,7 +284,7 @@ export async function startHero() {
       held = false;
       update(0);
       draw();
-    } else if (!document.hidden) {
+    } else if (!document.hidden && onScreen) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
@@ -294,6 +295,11 @@ export async function startHero() {
   resize();
   pos.copy(home);
   new ResizeObserver(() => { resize(); if (calm.matches) run(); }).observe(hero);
+  // Scrolling pulls the crystal apart. Nothing is drawn once it's out of view.
+  const onScroll = () => { scrolled = Math.min(1, Math.max(0, scrollY / hero.clientHeight)); };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; run(); }).observe(hero);
   document.addEventListener('visibilitychange', run);
   calm.addEventListener('change', run);
   canvas.addEventListener('webglcontextlost', (e) => {

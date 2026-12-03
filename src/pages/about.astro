@@ -1,0 +1,47 @@
+---
+import Gem from '../components/Gem.astro';
+import { getProjects, PREVIEW } from '../data/site';
+import Base from '../layouts/Base.astro';
+
+const projects = await getProjects();
+---
+<Base title="About" description="About Rakshit Raj: background, education and how I work.">
+  <div class="wrap pt-36">
+    <div class="grid items-center gap-10 md:grid-cols-[1fr_16rem]">
+      <div>
+        <h1 class="title">About</h1>
+        <p class="mt-6 max-w-[42ch] text-xl text-muted">I'm Rakshit, from Hyderabad. I'm studying for a Master of Computer Applications and building products alongside it.</p>
+        {PREVIEW && <p class="note mt-6 inline-block">Your story: add a few lines about how you got into this and the work you want.</p>}
+      </div>
+      <Gem seed={0} tilt={0.15} class="max-h-80 w-full" />
+    </div>
+
+    <div class="mt-20 grid gap-14 md:grid-cols-2">
+      <section>
+        <h2 class="heading">Business first-hand</h2>
+        <p class="mt-4 text-muted">I spent about a year helping run my family's business: daily coordination, customers and whatever else needed doing. It taught me to look at how the work really gets done before changing it.</p>
+        {PREVIEW && <p class="note mt-4">What does the business do? And is the last sentence true for you?</p>}
+      </section>
+      <section>
+        <h2 class="heading">Education</h2>
+        <ul class="mt-4 space-y-4 text-muted">
+          <li><strong class="block text-text">Master of Computer Applications</strong>Wesley PG College, expected 2028</li>
+          <li><strong class="block text-text">Bachelor of Computer Applications</strong>Aurora's Degree College, 2025</li>
+        </ul>
+      </section>
+      <section>
+        <h2 class="heading">How I use AI tools</h2>
+        <p class="mt-4 text-muted">I build with AI coding tools, mainly Claude Code, and I say so on each project. I'd rather show that plainly than have you guess.</p>
+      </section>
+      {projects.length > 0 && (
+        <section>
+          <h2 class="heading">What I've worked with</h2>
+          <ul class="mt-4 space-y-4 text-muted">
+            {projects.map((p) => <li><a class="link text-text" href={`/projects/${p.id}/`}>{p.data.title}</a><span class="block">{p.data.proves.join(', ')}</span></li>)}
+          </ul>
+        </section>
+      )}
+    </div>
+    <p class="mt-16"><a class="pill solid" href="/contact/">Get in touch</a></p>
+  </div>
+</Base>
