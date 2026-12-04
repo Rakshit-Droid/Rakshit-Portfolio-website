@@ -22,8 +22,8 @@ const show = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/
     <h3>Profile</h3>
     <p>I'm currently pursuing a Master of Computer Applications while exploring the intersection of technology, business and creativity. I enjoy building digital products, experimenting with new technologies and turning ideas into practical solutions.</p>
   </section>
-  {projects.map(({ data: p }) => (
-    <section class="panel">
+  {projects.map(({ data: p }, i) => (
+    <section class:list={['panel', { wide: projects.length % 2 === 1 && i === projects.length - 1 }]}>
       <h3>{p.title}</h3>
       <p class="small">{p.type} &middot; {p.date}</p>
       <p>{p.summary}</p>
