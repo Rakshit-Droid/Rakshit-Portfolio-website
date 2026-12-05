@@ -328,8 +328,15 @@ export async function startHero() {
     composer.render();
   }
 
-  // Lowers quality only while that actually helps.
-  let frames = 0, spent = 0, settle = 1.5, before = 0, locked = false;
+  // Lowers quality only while that actually helps, and goes back up once frames are smooth again.
+  // Slow frames while the page is still loading used to leave the photo blurry for good.
+  let frames = 0, spent = 0, settle = 3, before = 0, smooth = 0, raised = false, locked = false;
+  const change = (to: number) => {
+    quality = to;
+    frames = spent = smooth = 0;
+    settle = 1;
+    resize();
+  };
   function measure(dt: number) {
     if ((settle -= dt) > 0) return;
     frames++;
@@ -339,15 +346,19 @@ export async function startHero() {
     if (showStats) stats.value = `${fps.toFixed(0)} fps, ${buffer.x}×${buffer.y}, quality ${quality.toFixed(2)}`;
     frames = spent = 0;
     if (locked) return;
-    if (quality < 0.75 && fps < before * 1.25) {
-      quality = 1;
-      locked = true;
-      resize();
-    } else if (fps < 52 && quality > 0.6) {
-      before ||= fps;
-      quality -= 0.15;
-      settle = 1;
-      resize();
+    if (fps < 50) {
+      smooth = 0;
+      // Going back up made it slow: step down again and stay there.
+      if (raised) return (locked = true), change(Math.max(0.7, quality - 0.15));
+      // Lowering didn't help: the slowness is somewhere else, so keep the sharp picture.
+      if (quality < 1 && fps < before * 1.15) return (locked = true), change(1);
+      if (quality > 0.7) {
+        before ||= fps;
+        change(quality - 0.15);
+      }
+    } else if (fps >= 57 && quality < 1 && ++smooth >= 3) {
+      raised = true;
+      change(Math.min(1, quality + 0.15));
     }
   }
 
