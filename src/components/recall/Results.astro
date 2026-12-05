@@ -1,0 +1,65 @@
+---
+import { heldBack, pct } from '../../data/recall-check';
+---
+<figure class="fig anim results">
+  <div class="fig-panel">
+    <div class="top">
+      <span class="fig-title">Right answers found, by how much the filter keeps</span>
+      <span class="fig-legend" aria-hidden="true"><span><i class="k-before"></i>Default settings</span><span><i class="k-after"></i>Setting it picked</span></span>
+    </div>
+    <ol class="rows">
+      {heldBack.map((r, i) => (
+        <li class="row" style={`--a: ${r.before * 100}%; --b: ${r.after * 100}%; --i: ${i}`}>
+          <span class="label">{r.filter}</span>
+          <span class="track" role="img" aria-label={`${pct(r.before)} with default settings, ${pct(r.after)} with ${r.setting}`}>
+            <span class="target"></span>
+            <span class="gain"></span>
+            <span class="dot before"></span>
+            <span class="dot after"></span>
+          </span>
+          <span class="nums"><span class="from">{pct(r.before)}</span> → <span class="to">{pct(r.after)}</span><span class="fig-note set">{r.setting}, {r.ms} ms</span></span>
+        </li>
+      ))}
+    </ol>
+    <div class="axis" aria-hidden="true"><span style="left: 0">0%</span><span style="left: 50%">50%</span><span class="t95" style="left: 95%">95% target</span></div>
+  </div>
+  <figcaption>200 held-back questions, run once after the settings were frozen. With the picked settings, no search came back short. At 1% of rows the bigger candidate pool makes PostgreSQL check the customer's rows one by one instead, which is why it reaches 100%; at 0.1% it already does that.</figcaption>
+</figure>
+
+<script>import './play';</script>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1rem; }
+  .k-before { background: #7d6a63; }
+  .k-after { background: var(--color-peach); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 8rem 1fr 11rem; align-items: center; gap: .3rem 1.25rem; padding: .7rem 0; border-top: 1px solid var(--color-line); }
+  .label { color: var(--color-text); }
+  .track { position: relative; height: 1.4rem; }
+  .track::before { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--color-line); }
+  .target { position: absolute; left: 95%; top: -.35rem; bottom: -.35rem; width: 1px; background: rgb(255 201 179 / .45); }
+  .gain { position: absolute; top: calc(50% - 2px); height: 4px; left: var(--a); width: calc(var(--b) - var(--a)); border-radius: 2px; background: linear-gradient(90deg, #7d6a63, var(--color-peach)); }
+  .dot { position: absolute; top: 50%; width: .95rem; height: .95rem; translate: -50% -50%; border-radius: 99px; box-shadow: 0 0 0 2px #0a0807; }
+  .before { left: var(--a); background: #7d6a63; }
+  .after { left: var(--b); background: var(--color-peach); }
+  .nums { font-variant-numeric: tabular-nums; color: var(--color-muted); font-size: .95rem; }
+  .to { color: var(--color-text); font-weight: 700; }
+  .set { display: block; font-size: .82rem; }
+  .axis { position: relative; height: 1.4rem; margin: .4rem 12.25rem 0 9.25rem; color: var(--color-muted); font-size: .8rem; }
+  .axis span { position: absolute; translate: -50% 0; white-space: nowrap; }
+  .axis span:first-child { translate: 0 0; }
+  .axis .t95 { translate: -100% 0; }
+
+  .results.wait:not(.play) .after { left: var(--a); opacity: 0; }
+  .results.wait:not(.play) .gain { width: 0; }
+  .results.play .after { animation: slide .9s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.2s + var(--i) * .18s); }
+  .results.play .gain { animation: grow .9s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.2s + var(--i) * .18s); }
+  @keyframes slide { from { left: var(--a); opacity: 0; } 20% { opacity: 1; } }
+  @keyframes grow { from { width: 0; } }
+
+  @media (max-width: 52rem) {
+    .row { grid-template-columns: 1fr; }
+    .axis { margin: .4rem 0 0; }
+  }
+  @media (forced-colors: active) { .before, .k-before { background: GrayText; } .after, .gain, .k-after { background: Highlight; } }
+</style>

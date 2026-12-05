@@ -1,0 +1,83 @@
+---
+// Why a filtered search comes back short: the index hands over 40 candidates first, and the
+// filter then throws away the ones that belong to someone else. 40 × 10% leaves about 4.
+type Row = { name: string; share: string; keep: 'all' | number[]; found: number; measured: string | null };
+const rows: Row[] = [
+  { name: 'No filter', share: 'every row counts', keep: 'all', found: 10, measured: null },
+  { name: 'One customer, 10% of rows', share: 'about 4 of the 40 are theirs', keep: [3, 14, 26, 37], found: 4, measured: '39.9%' },
+  { name: 'One customer, 1% of rows', share: 'about 0.4 of the 40 are theirs', keep: [], found: 0, measured: '4.0%' },
+];
+const tiles = Array.from({ length: 40 }, (_, i) => i);
+const slots = Array.from({ length: 10 }, (_, i) => i);
+---
+<figure class="fig anim loss">
+  <div class="fig-panel">
+    <div class="head" aria-hidden="true">
+      <span></span>
+      <span>The index picks 40 candidates</span>
+      <span></span>
+      <span>Your 10 results</span>
+    </div>
+    {rows.map((r, ri) => (
+      <div class="row" style={`--row: ${ri}`}>
+        <div class="name">
+          <span class="fig-title">{r.name}</span>
+          <span class="fig-note">{r.share}</span>
+        </div>
+        <div class="tiles" role="img" aria-label={`40 candidates, ${r.keep === 'all' ? 'all 40' : r.keep.length === 0 ? 'none' : r.keep.length} kept by the filter`}>
+          {tiles.map((t) => {
+            const kept = r.keep === 'all' || r.keep.includes(t);
+            return <i class:list={['tile', { out: !kept }]} style={`--i: ${t}`}></i>;
+          })}
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="result">
+          <div class="slots" role="img" aria-label={`${r.found} of 10 results returned`}>
+            {slots.map((s) => <i class:list={['slot', { full: s < r.found }]} style={`--i: ${s}`}></i>)}
+          </div>
+          <span class="count"><span class="big">{r.found} of 10</span>{r.measured && <span class="fig-note"> · measured: {r.measured} of the right answers</span>}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+  <figcaption>pgvector's index looks at 40 candidates by default, and only then applies the filter. The smaller the customer, the fewer of the 40 are theirs, and the search comes back short without saying so. The measured figures are from 200 held-back questions on 100,000 rows.</figcaption>
+</figure>
+
+<script>import './play';</script>
+
+<style>
+  .head, .row { display: grid; grid-template-columns: minmax(9rem, 13rem) auto 2rem 1fr; align-items: center; gap: .5rem 1.25rem; }
+  .head { margin-bottom: .6rem; color: var(--color-muted); font-size: .85rem; }
+  .row { padding: 1rem 0; border-top: 1px solid var(--color-line); }
+  .name { display: flex; flex-direction: column; gap: .15rem; line-height: 1.3; }
+  .tiles { display: grid; grid-template-columns: repeat(10, .8rem); gap: .22rem; }
+  .tile { display: block; aspect-ratio: 1; border-radius: .2rem; background: var(--color-peach); }
+  .tile.out { background: #2a201d; }
+  .arrow { color: var(--color-muted); text-align: center; font-size: 1.2rem; }
+  .result { display: flex; flex-direction: column; gap: .45rem; }
+  .slots { display: grid; grid-template-columns: repeat(10, 1.15rem); gap: .25rem; }
+  .slot { display: block; height: 1.6rem; border-radius: .25rem; border: 1px dashed #6b5751; }
+  .slot.full { border: 0; background: url(/facets.webp) 0 0 / 9rem; }
+  .count { font-size: .95rem; line-height: 1.35; }
+  .big { font-weight: 700; color: var(--color-text); }
+
+  /* The story plays out row by row: candidates appear, the filter drops the others, the results fill. */
+  .loss.wait:not(.play) .tile.out { background: var(--color-peach); }
+  .loss.wait:not(.play) .slot.full { opacity: 0; }
+  .loss.play .tile.out { animation: drop .5s ease-out backwards; animation-delay: calc(var(--row) * .9s + .35s + var(--i) * 12ms); }
+  .loss.play .slot.full { animation: fill .35s ease-out backwards; animation-delay: calc(var(--row) * .9s + 1s + var(--i) * 50ms); }
+  @keyframes drop { from { background: var(--color-peach); } }
+  @keyframes fill { from { opacity: 0; transform: translateY(.3rem); } }
+
+  @media (max-width: 40rem) {
+    .head { display: none; }
+    .row { grid-template-columns: auto 1.2rem 1fr; }
+    .name { grid-column: 1 / -1; }
+    .tiles { grid-template-columns: repeat(10, .62rem); gap: .18rem; }
+    .slots { grid-template-columns: repeat(5, 1rem); }
+    .slot { height: 1.3rem; }
+  }
+  @media (forced-colors: active) {
+    .tile { background: Highlight; } .tile.out { background: GrayText; } .slot.full { background: Highlight; }
+  }
+</style>

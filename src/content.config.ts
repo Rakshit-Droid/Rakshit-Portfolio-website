@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const projects = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/projects' }),
   schema: ({ image }) => z.object({
     title: z.string(),
     summary: z.string(),
@@ -17,6 +17,8 @@ const projects = defineCollection({
     // Set when the code can't be shared, so visitors aren't left looking for it.
     privateCode: z.boolean().default(false),
     shots: z.array(z.object({ image: image(), alt: z.string(), caption: z.string() })).default([]),
+    // The headline results, shown large near the top: a before and after, and what it measures.
+    highlights: z.array(z.object({ from: z.string().optional(), to: z.string(), label: z.string() })).default([]),
     proves: z.array(z.string()),
     crystal: z.enum(['tablet', 'spire', 'diamond', 'orb', 'kite', 'pyramid', 'prism']),
     order: z.number(),

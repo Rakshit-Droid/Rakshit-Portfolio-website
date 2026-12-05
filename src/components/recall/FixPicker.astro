@@ -1,0 +1,80 @@
+---
+import { pct, tried10 } from '../../data/recall-check';
+
+// Time on a log scale, since the settings run from under 1 ms to over 13 ms.
+const X0 = Math.log(0.5), X1 = Math.log(20);
+const x = (ms: number) => ((Math.log(ms) - X0) / (X1 - X0)) * 100;
+const y = (r: number) => ((r - 0.3) / 0.7) * 100;
+const ticks = [0.5, 1, 2, 5, 10, 20];
+// Only three dots are named on the chart; the rest are in the tooltips and the table.
+const labelled: Record<string, { text: string; at: string }> = {
+  'ef_search 40 (default)': { text: 'Default', at: 'right' },
+  'ef_search 400': { text: 'Picked: ef_search 400', at: 'under' },
+  'exact search': { text: 'Exact search', at: 'left' },
+};
+---
+<figure class="fig anim picker">
+  <div class="fig-panel">
+    <div class="fig-title">Every setting it tried, filter keeping 10% of rows</div>
+    <div class="fig-note mt">Higher is more right answers, further left is faster. It takes the fastest dot above the line.</div>
+    <div class="plot">
+      <div class="area">
+        {[40, 60, 80, 100].map((v) => <span class="grid" style={`bottom: ${y(v / 100)}%`}><b>{v}%</b></span>)}
+        <span class="line" style={`bottom: ${y(0.95)}%`}><b>95% target</b></span>
+        <span class="good" style={`bottom: ${y(0.95)}%`}></span>
+        {tried10.map((t, i) => (
+          <span class:list={['pt', { picked: t.picked }]} style={`left: ${x(t.ms)}%; bottom: ${y(t.recall)}%; --i: ${i}`}
+            tabindex="0" aria-label={`${t.setting}: ${pct(t.recall)} found, ${t.ms.toFixed(1)} ms`}>
+            <span class="tip">{t.setting}<br />{pct(t.recall)} · {t.ms.toFixed(1)} ms</span>
+            {labelled[t.setting] && <span class={`lab ${labelled[t.setting].at}`} aria-hidden="true">{labelled[t.setting].text}<span class="fig-note"> {pct(t.recall)}, {t.ms.toFixed(1)} ms</span></span>}
+          </span>
+        ))}
+      </div>
+      <div class="xaxis" aria-hidden="true">{ticks.map((t) => <span style={`left: ${x(t)}%`}>{t} ms</span>)}</div>
+    </div>
+    <details>
+      <summary>See the numbers</summary>
+      <table>
+        <thead><tr><th>Setting</th><th>Right answers found</th><th>Time per search</th></tr></thead>
+        <tbody>{tried10.map((t) => <tr><td>{t.setting}{t.picked ? ' (picked)' : ''}</td><td>{pct(t.recall)}</td><td>{t.ms.toFixed(1)} ms</td></tr>)}</tbody>
+      </table>
+    </details>
+  </div>
+  <figcaption>Practice questions, used to choose the settings before the held-back run. pgvector's newer step-by-step scans (the dots just under the line) helped a lot, but a bigger candidate pool reached the target faster. Searching every row exactly is always right, but slowest here.</figcaption>
+</figure>
+
+<script>import './play';</script>
+
+<style>
+  .mt { margin-top: .2rem; }
+  .plot { margin: 1.5rem 0 0 2.6rem; }
+  .area { position: relative; height: clamp(18rem, 40vw, 26rem); border-left: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+  .grid { position: absolute; left: 0; right: 0; height: 1px; background: #1c1513; }
+  .grid b, .line b { position: absolute; right: calc(100% + .5rem); top: -.6rem; font-weight: 400; font-size: .8rem; color: var(--color-muted); white-space: nowrap; }
+  .line { position: absolute; left: 0; right: 0; height: 1px; background: rgb(255 201 179 / .6); }
+  .line b { right: auto; left: .5rem; top: .3rem; color: var(--color-peach); }
+  .good { position: absolute; left: 0; right: 0; top: 0; background: rgb(255 201 179 / .05); }
+  .pt { position: absolute; width: 1.6rem; height: 1.6rem; translate: -50% 50%; border-radius: 99px; outline-offset: 2px; }
+  .pt::before { content: ''; position: absolute; inset: .4rem; border-radius: 99px; background: #7d6a63; box-shadow: 0 0 0 2px #0a0807; }
+  .pt.picked::before { inset: .2rem; background: var(--color-peach); box-shadow: 0 0 0 2px #0a0807, 0 0 0 4px rgb(255 201 179 / .5); }
+  .tip { position: absolute; z-index: 2; bottom: calc(100% + .3rem); left: 50%; translate: -50% 0; padding: .35rem .6rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #15100e; color: var(--color-text); font-size: .8rem; line-height: 1.35; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .pt:hover .tip, .pt:focus-visible .tip { opacity: 1; }
+  .pt:hover .lab, .pt:focus-visible .lab { opacity: 0; }
+  .lab { position: absolute; left: calc(100% + .1rem); top: 50%; translate: 0 -50%; white-space: nowrap; font-size: .85rem; color: var(--color-text); pointer-events: none; }
+  .lab.under { left: .4rem; top: calc(100% + .1rem); translate: 0 0; }
+  .lab.left { left: auto; right: calc(100% + .1rem); }
+  .picked .lab { font-weight: 700; }
+  .xaxis { position: relative; height: 1.6rem; margin-top: .35rem; color: var(--color-muted); font-size: .8rem; }
+  .xaxis span { position: absolute; translate: -50% 0; white-space: nowrap; }
+
+  .picker.wait:not(.play) .pt { opacity: 0; }
+  .picker.play .pt { animation: pop .4s ease-out backwards; animation-delay: calc(.15s + var(--i) * 90ms); }
+  .picker.play .pt.picked::before { animation: ring 1s ease-out 1.2s; }
+  @keyframes pop { from { opacity: 0; scale: .4; } }
+  @keyframes ring { 40% { box-shadow: 0 0 0 2px #0a0807, 0 0 0 10px rgb(255 201 179 / .25); } }
+
+  @media (max-width: 40rem) {
+    .lab .fig-note, .lab.left { display: none; }
+  }
+  @media (forced-colors: active) { .pt::before { background: GrayText; } .pt.picked::before { background: Highlight; } .line { background: Highlight; } }
+</style>

@@ -32,6 +32,20 @@ const { Content } = await render(project);
       <div><dt class="font-semibold">When</dt><dd class="mt-1 text-muted">{data.type}, {data.date}</dd></div>
     </dl>
 
+    {data.highlights.length > 0 && (
+      <ul class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" aria-label="Results in short">
+        {data.highlights.map((h) => (
+          <li>
+            <p class="flex items-baseline gap-x-3 whitespace-nowrap text-[clamp(2rem,3.2vw,2.75rem)] font-extrabold leading-none tracking-[-.03em]">
+              {h.from && <><span class="text-muted/70">{h.from}</span><span class="text-[.55em] text-muted" aria-label="to">→</span></>}
+              <strong>{h.to}</strong>
+            </p>
+            <p class="mt-3 max-w-[30ch] text-muted">{h.label}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+
     {data.shots.length > 0 && (
       <div class="mt-16 grid gap-10 lg:grid-cols-2">
         {data.shots.map((s) => (

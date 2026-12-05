@@ -1,0 +1,67 @@
+---
+title: Recall Check
+summary: Measures how many right answers a pgvector search quietly misses when results are filtered, and finds the cheapest setting that fixes it.
+type: Personal project
+date: December 2026
+kinds: [ai]
+tools: [TypeScript, PostgreSQL, pgvector, Transformers.js]
+part: My own project, built with Claude Code. Tested on public data (Simple English Wikipedia and BEIR SciFact), embedded on my own PC.
+steps:
+  - { name: Sample, text: "Rows already in your table become the test questions." }
+  - { name: Compare, text: "Each search runs twice: the fast way with your index, and an exact way that can't miss." }
+  - { name: Filter, text: "It repeats this for filter values that keep half, a tenth, a hundredth and a thousandth of rows." }
+  - { name: Fix, text: "It tries each setting and picks the fastest one that finds at least 95%." }
+  - { name: Report, text: "It prints the exact lines to use, and never writes to your database." }
+highlights:
+  - { from: "4.0%", to: "100%", label: "of the right answers found when the filter keeps 1% of rows" }
+  - { from: "39.9%", to: "96.7%", label: "when the filter keeps 10% of rows" }
+  - { to: "0 writes", label: "to your database. Every check runs read-only and is undone." }
+proves: [Measuring results, Databases, Honest testing]
+crystal: prism
+order: 7
+draft: false
+---
+
+import FilterLoss from '../../components/recall/FilterLoss.astro';
+import FixPicker from '../../components/recall/FixPicker.astro';
+import Results from '../../components/recall/Results.astro';
+import Chunking from '../../components/recall/Chunking.astro';
+import Terminal from '../../components/recall/Terminal.astro';
+
+## The problem
+
+Apps that answer from your own documents first look up the closest pieces of text. In PostgreSQL, pgvector's fast index does that by grabbing about 40 candidates, and only then applies a filter such as "this customer's documents only".
+
+<FilterLoss />
+
+## Decisions
+
+**Compare with an exact answer.** Each search runs a second time with the index switched off, which can't miss. The score is the share of those true answers the fast search also found.
+
+**Fix the cheapest way.** It tries bigger candidate pools, pgvector's newer step-by-step scans and exact search, then takes the fastest one that reaches 95%.
+
+<FixPicker />
+
+**Read-only.** Every query runs in a read-only transaction that is undone afterwards. A full run left the database's write counter unchanged.
+
+<Terminal />
+
+**Practice and held-back questions.** I chose the settings on practice questions, saved them, then ran them once on questions kept aside.
+
+## What went wrong
+
+The first run on a real table gave wrong advice for the smallest filter. I had compared values as text, which stopped PostgreSQL from using its normal index on the filter column, so exact search looked slow.
+
+Hybrid search, which mixes in keyword matching, often helps in other people's tests. Here it didn't: PostgreSQL's built-in keyword ranking is weaker than the usual kind.
+
+## Result
+
+On 100,000 pieces of Wikipedia text, every filter size passed 95% with the picked settings, at 0.3 to 4.6 ms a search.
+
+<Results />
+
+On SciFact, searching whole abstracts found 75.0% of the right ones in the top five. Smaller pieces made no clear difference.
+
+<Chunking />
+
+**Not proven yet:** this is one PC, one embedding model and two datasets. The tool uses rows from your own table as questions, which are easier than real ones, so its scores run high. It only tunes the HNSW index type, and nobody else has run it on their data.

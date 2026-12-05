@@ -1,0 +1,33 @@
+---
+// The tool's own sample output, from a run on the test table (recall-check README, "Sample output").
+---
+<figure class="fig term">
+  <div class="window">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>PowerShell</span></div>
+    <pre><code><span class="p">&gt;</span> recall-check --table chunks --column embedding --filter tenant
+
+<span class="h">tenant = 2 (9.8% of rows)</span>
+  default: <span class="bad">35.1% recall</span>, 98 queries got fewer than 10 rows, 0.7 ms
+  best:    relaxed scan, ef 40: <span class="good">96.4% recall</span>, 1.8 ms
+  advice:  <span class="adv">SET LOCAL hnsw.ef_search = 40; SET LOCAL hnsw.iterative_scan = relaxed_order</span>
+
+<span class="h">tenant = 3 (1.0% of rows)</span>
+  default: <span class="bad">3.9% recall</span>, 100 queries got fewer than 10 rows, 0.7 ms
+  best:    ef_search 200: <span class="good">100.0% recall</span>, 1.5 ms
+  advice:  <span class="adv">SET LOCAL hnsw.ef_search = 200</span></code></pre>
+  </div>
+  <figcaption>What it prints: for each filter, how much the default misses, the cheapest setting that fixes it, and the line to paste in. This run used rows from the table as questions, so its numbers differ a little from the held-back ones below.</figcaption>
+</figure>
+
+<style>
+  .window { overflow: hidden; border: 1px solid var(--color-line); border-radius: .9rem; background: #0c0a0a; box-shadow: 0 1.5rem 4rem -1.5rem rgb(255 201 179 / .12); }
+  .bar { display: flex; align-items: center; gap: .45rem; padding: .65rem .9rem; border-bottom: 1px solid var(--color-line); background: #141010; color: var(--color-muted); font-size: .8rem; }
+  .bar i { width: .65rem; height: .65rem; border-radius: 99px; background: #3a2d29; }
+  .bar span { margin-left: .5rem; }
+  pre { margin: 0; padding: 1.1rem 1.25rem 1.3rem; overflow-x: auto; font: .85rem/1.65 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: #d9c6bd; }
+  .p { color: var(--color-peach); }
+  .h { color: var(--color-text); font-weight: 700; }
+  .bad { color: #e9a08a; }
+  .good { color: #fff3ec; font-weight: 700; }
+  .adv { color: var(--color-peach); }
+</style>
