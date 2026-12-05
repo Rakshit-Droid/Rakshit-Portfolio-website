@@ -56,6 +56,8 @@ export const cuts = {
   orb: { planes: orb, size: 0.74, hue: 0.4 },
   kite: { planes: () => [...ring(3, 0.8, 0.42, 0.1), ...ring(3, -0.45, 0.42, -0.1, 0.5), top(0.75), bottom(1.1)], size: 0.9, hue: 0.7 },
   pyramid: { planes: () => [...ring(5, 0.6, 0.5, 0), ...ring(5, -2.2, 0.75, -0.55, 0.5)], size: 0.8, hue: 0.06 },
+  // Six straight sides with bevelled ends, like a column of measured readings.
+  prism: { planes: () => [...ring(6, 0, 0.5), ...ring(6, 0.9, 0.5, 0.62, 0.5), ...ring(6, -0.9, 0.5, -0.62, 0.5), top(0.9), bottom(0.9)], size: 0.85, hue: 0.14 },
 } satisfies Record<string, { planes: () => Plane[]; size: number; hue: number | null }>;
 export type Cut = keyof typeof cuts;
 
