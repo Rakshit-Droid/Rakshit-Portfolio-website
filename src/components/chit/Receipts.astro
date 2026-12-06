@@ -1,0 +1,54 @@
+---
+// Why totals come from receipts: one payment shows on every page it covers, so adding up page lines counts it twice.
+---
+<figure class="fig anim receipts">
+  <div class="fig-panel">
+    <div class="fig-title">One payment, shown on two pages</div>
+    <div class="layout">
+      <div class="receipt">
+        <span class="fig-note">Receipt</span>
+        <span class="amt">₹6,000</span>
+        <span class="fig-note">one member, one payment</span>
+      </div>
+      <div class="lines" aria-hidden="true"><i></i><i></i></div>
+      <div class="pages">
+        <div class="page"><span class="fig-note">Page A</span><span>₹3,000 of it</span></div>
+        <div class="page"><span class="fig-note">Page B</span><span>₹3,000 of it</span></div>
+      </div>
+    </div>
+    <div class="sums">
+      <div class="sum bad"><span class="fig-note">Adding up the receipt as it appears on each page</span><span class="big">₹12,000</span><span class="fig-note">counted twice</span></div>
+      <div class="sum good"><span class="fig-note">Adding up receipts</span><span class="big">₹6,000</span><span class="fig-note">counted once, always</span></div>
+    </div>
+  </div>
+  <figcaption>Made-up amounts. Pages show where the money went; the money itself is counted once, from receipts. A corrected receipt replaces itself, so saving it again changes nothing.</figcaption>
+</figure>
+
+<script>import '../figures/play';</script>
+
+<style>
+  .layout { display: grid; grid-template-columns: auto 4rem 1fr; align-items: center; margin-top: 1.2rem; }
+  .receipt { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.2rem; border-radius: .7rem; background: linear-gradient(rgb(20 12 10 / .7), rgb(20 12 10 / .7)), url(/facets.webp) 0 0 / 16rem; }
+  .amt { font-size: 1.8rem; font-weight: 800; color: var(--color-text); }
+  .lines { position: relative; align-self: stretch; }
+  .lines i { position: absolute; left: 0; right: 0; height: 2px; background: var(--color-peach); transform-origin: left; }
+  .lines i:first-child { top: 30%; rotate: -12deg; }
+  .lines i:last-child { top: 70%; rotate: 12deg; }
+  .pages { display: grid; gap: .6rem; }
+  .page { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 1rem; border: 1px solid var(--color-line); border-radius: .5rem; color: var(--color-text); }
+  .sums { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.4rem; }
+  .sum { display: flex; flex-direction: column; gap: .1rem; padding: .9rem 1rem; border-radius: .6rem; border: 1px solid var(--color-line); }
+  .big { font-size: 1.5rem; font-weight: 800; color: var(--color-text); }
+  .bad .big { color: var(--color-muted); text-decoration: line-through; text-decoration-color: #c98f7a; }
+  .good { border-color: var(--color-peach); }
+
+  .receipts.wait:not(.play) .lines i { transform: scaleX(0); }
+  .receipts.wait:not(.play) .page, .receipts.wait:not(.play) .sum { opacity: 0; }
+  .receipts.play .lines i { animation: grow .5s ease-out backwards .3s; }
+  .receipts.play .page { animation: fade .4s ease-out backwards .7s; }
+  .receipts.play .sum { animation: fade .4s ease-out backwards 1.2s; }
+  .receipts.play .sum.good { animation-delay: 1.6s; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  @keyframes fade { from { opacity: 0; transform: translateY(.3rem); } }
+  @media (max-width: 40rem) { .layout { grid-template-columns: 1fr; gap: .8rem; } .lines { display: none; } .sums { grid-template-columns: 1fr; } }
+</style>

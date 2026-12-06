@@ -17,11 +17,18 @@ links:
 shots:
   - { image: ../../assets/projects/ledger-match-books.webp, alt: "A bank statement and an invoice list on a green desk, joined by threads", caption: "Each thread joins a payment to its invoice. Made-up data." }
   - { image: ../../assets/projects/ledger-match-review.webp, alt: "Payments that need a person, with one open showing the reason and two possible answers", caption: "A doubtful payment, why it stopped, and the choices. Made-up data." }
+highlights:
+  - { to: "1,563", label: "payments matched with no person needed, and none of them wrong" }
+  - { to: "710", label: "doubtful ones left for a person, each with a reason" }
+  - { to: "22 / 22", label: "automated tests pass" }
 proves: [Cleaning messy data, Explainable rules, Measuring results]
 crystal: kite
 order: 5
 draft: false
 ---
+
+import Flow from '../../components/figures/Flow.astro';
+import Split from '../../components/figures/Split.astro';
 
 ## The problem
 
@@ -30,6 +37,16 @@ Bank statements and invoices rarely agree. Names get cut short, numbers are miss
 ## Decisions
 
 **Never guess.** If two invoices fit equally well, the payment goes to a person. The amount alone is never enough.
+
+<Flow
+  title="How one payment finds its invoice"
+  steps={[
+    { title: 'Invoice number', text: 'If the payment text names an invoice, that comes first.' },
+    { title: 'Customer and exact amount', text: 'Otherwise the customer must match and the amount must be exact.' },
+    { title: 'A tie?', text: 'Two invoices that fit equally well, or only the amount agreeing, is not enough.' },
+    { title: 'A person decides', text: 'It stops, says why, and shows the likely answers.', key: true, tag: 'never a guess' },
+  ]}
+/>
 
 **Every match has a reason.** It uses fixed rules, so the same files always give the same answer, whatever order their rows are in.
 
@@ -44,6 +61,16 @@ A test found that when a bank cut a name down to its first word, the customer wi
 ## Result
 
 I froze the rules, then ran them once on 30 made-up sets kept aside, 2,438 payments in all. They matched 1,563 alone with none wrong, left 710 for a person and left 165 open. Of those 165, 13 did have an invoice.
+
+<Split
+  title="Where 2,438 held-back payments ended up"
+  total="30 made-up sets, run once after the rules were frozen"
+  parts={[
+    { label: 'Matched alone', value: 1563, tone: 'good', detail: 'none of them wrong' },
+    { label: 'Left for a person', value: 710, tone: 'person', detail: 'each with a reason and likely answers' },
+    { label: 'Left open', value: 165, tone: 'open', detail: '13 of these did have an invoice' },
+  ]}
+/>
 
 All 22 automated tests pass.
 

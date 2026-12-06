@@ -1,0 +1,44 @@
+---
+// 20 made-up enquiries: 14 needed care, and the keyword rules alone flagged 6 of those 14.
+const groups = [
+  { n: 6, cls: 'caught', label: 'Needed care, and the keyword rules flagged it' },
+  { n: 8, cls: 'missed', label: 'Needed care, but the keyword rules missed it' },
+  { n: 6, cls: 'fine', label: 'Needed no special care' },
+];
+const dots = groups.flatMap((g) => Array.from({ length: g.n }, () => g.cls));
+---
+<figure class="fig anim net">
+  <div class="fig-panel">
+    <div class="fig-title">20 test enquiries, checked by the keyword rules alone</div>
+    <div class="dots" role="img" aria-label="Of 20 enquiries, 14 needed care. The keyword rules flagged 6 of them and missed 8.">
+      {dots.map((c, i) => <i class={c} style={`--i: ${i}`}></i>)}
+    </div>
+    <ul class="fig-legend legend">
+      {groups.map((g) => <li><i class={g.cls}></i><b>{g.n}</b> {g.label}</li>)}
+    </ul>
+    <div class="answer"><span class="arrow" aria-hidden="true">↳</span> So every draft waits for a person, flagged or not. The rules only decide what gets highlighted.</div>
+  </div>
+  <figcaption>Made-up enquiries for a made-up coaching centre. "Needs care" means money, complaints, health, legal or urgent.</figcaption>
+</figure>
+
+<script>import '../figures/play';</script>
+
+<style>
+  .dots { display: grid; grid-template-columns: repeat(10, 2.2rem); gap: .5rem; margin-top: 1.1rem; }
+  .dots i, .legend i { display: block; aspect-ratio: 1; border-radius: 99px; }
+  .caught { background: var(--color-peach); }
+  .missed { border: 2px dashed var(--color-peach); }
+  .fine { background: #3a2d29; }
+  .legend { margin-top: 1.1rem; flex-direction: column; gap: .4rem; }
+  .legend li { display: flex; align-items: center; gap: .5rem; }
+  .legend i { width: .9rem; flex: none; margin: 0; }
+  .legend b { color: var(--color-text); }
+  .answer { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--color-line); color: var(--color-text); }
+  .arrow { color: var(--color-peach); margin-right: .3rem; }
+
+  .net.wait:not(.play) .dots i { opacity: 0; }
+  .net.play .dots i { animation: pop .35s ease-out backwards; animation-delay: calc(.1s + var(--i) * 60ms); }
+  @keyframes pop { from { opacity: 0; scale: .5; } }
+  @media (max-width: 30rem) { .dots { grid-template-columns: repeat(10, 1fr); gap: .3rem; } }
+  @media (forced-colors: active) { .caught { background: Highlight; } .missed { border-color: Highlight; } .fine { background: GrayText; } }
+</style>

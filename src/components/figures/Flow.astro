@@ -1,0 +1,48 @@
+---
+// A row of steps joined by arrows, lit one after another. A "key" step is the one the story is about.
+interface Step { title: string; text: string; tag?: string; key?: boolean; icon?: string }
+interface Props { title: string; steps: Step[]; caption?: string; note?: string }
+const { title, steps, caption, note } = Astro.props;
+---
+<figure class="fig anim flow">
+  <div class="fig-panel">
+    <div class="fig-title">{title}</div>
+    {note && <div class="fig-note">{note}</div>}
+    <ol class="steps" style={`--n: ${steps.length}`}>
+      {steps.map((s, i) => (
+        <li class:list={['step', { key: s.key }]} style={`--i: ${i}`}>
+          {s.tag && <span class="tag">{s.tag}</span>}
+          <span class="icon" aria-hidden="true">{s.icon ?? i + 1}</span>
+          <span class="name">{s.title}</span>
+          <span class="text">{s.text}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>import './play';</script>
+
+<style>
+  .steps { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.6rem; }
+  .step { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1rem; border: 1px solid var(--color-line); border-radius: .7rem; background: #0f0c0b; }
+  .step:not(:last-child)::after { content: '→'; position: absolute; right: -1.35rem; top: 1.35rem; color: var(--color-muted); }
+  .step.key { border-color: transparent; background: linear-gradient(#0f0c0b, #0f0c0b) padding-box, url(/facets.webp) 0 0 / 14rem border-box; border: 1.5px solid transparent; }
+  .icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; background: #241b18; color: var(--color-peach); font-weight: 700; font-size: .95rem; }
+  .key .icon { background: var(--color-peach); color: #1a0d08; }
+  .name { font-weight: 700; color: var(--color-text); line-height: 1.25; }
+  .text { color: var(--color-muted); font-size: .9rem; line-height: 1.45; }
+  .tag { position: absolute; top: -.7rem; right: .7rem; padding: .05rem .55rem; border-radius: 99px; background: #241b18; color: var(--color-peach); font-size: .75rem; }
+  .key .tag { background: var(--color-peach); color: #1a0d08; font-weight: 600; }
+
+  .flow.wait:not(.play) .step { opacity: .25; }
+  .flow.play .step { animation: lit .5s ease-out backwards; animation-delay: calc(.15s + var(--i) * .35s); }
+  @keyframes lit { from { opacity: .25; transform: translateY(.4rem); } }
+
+  @media (max-width: 52rem) {
+    .steps { grid-template-columns: 1fr; gap: 1.4rem; }
+    .step:not(:last-child)::after { content: '↓'; right: auto; left: 1.6rem; top: auto; bottom: -1.35rem; }
+  }
+  @media (forced-colors: active) { .step.key { border: 2px solid Highlight; } }
+</style>

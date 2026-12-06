@@ -1,0 +1,32 @@
+---
+// What the model is allowed to touch, from the app's schema, against what only code or a person can do.
+const can = ['Category', 'Urgency', 'Summary', 'Draft reply', 'Confidence'];
+const cannot = ['Send a reply', 'Approve a reply', 'Hide an enquiry', 'Remove a warning flag'];
+---
+<figure class="fig fields">
+  <div class="fig-panel cols">
+    <div>
+      <div class="fig-title">The model can fill</div>
+      <ul class="chips">{can.map((c) => <li class="yes">{c}</li>)}</ul>
+      <div class="fig-note">Checked against a fixed shape. Anything else is thrown away.</div>
+    </div>
+    <div class="divider" aria-hidden="true"></div>
+    <div>
+      <div class="fig-title">Only code or a person can</div>
+      <ul class="chips">{cannot.map((c) => <li class="no">{c}</li>)}</ul>
+      <div class="fig-note">So even a message that tricks the model can't send anything.</div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .cols { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; }
+  .divider { width: 1px; background: var(--color-line); }
+  .chips { list-style: none; margin: .8rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips li { padding: .35rem .8rem; border-radius: 99px; font-size: .9rem; }
+  .yes { background: linear-gradient(rgb(255 240 232 / .55), rgb(255 226 214 / .55)), url(/facets.webp) 0 0 / 14rem; color: #1a0d08; font-weight: 600; }
+  .no { border: 1px solid var(--color-line); color: var(--color-muted); }
+  .no::before { content: '🔒 '; font-size: .75rem; }
+  @media (max-width: 40rem) { .cols { grid-template-columns: 1fr; } .divider { width: auto; height: 1px; } }
+  @media (forced-colors: active) { .yes { border: 2px solid Highlight; } }
+</style>

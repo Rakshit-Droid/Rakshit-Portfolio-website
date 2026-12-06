@@ -17,11 +17,18 @@ links:
 shots:
   - { image: ../../assets/projects/offhand-limit.webp, alt: "The Offhand app showing today's minutes, a three-day streak and one app at its limit, beside a pretend phone showing the block screen", caption: "Short videos hit its 30-minute limit, so the phone blocks it. Made-up data." }
   - { image: ../../assets/projects/offhand-week.webp, alt: "A week of daily minutes as bars, one day over the goal in red, beside a phone blocking an app during a focus session", caption: "The week compared with the one before, during a focus session. Made-up data." }
+highlights:
+  - { to: "Free", label: "blocking, limits, nudges and rewards, with no subscription" }
+  - { from: "80%", to: "100%", label: "of a daily limit: a warning first, then the app is blocked" }
+  - { to: "18 / 18", label: "tests of the rules pass" }
 proves: [Clear rules, Honest game design, Mobile-first UI]
 crystal: pyramid
 order: 6
 draft: false
 ---
+
+import LimitMeter from '../../components/offhand/LimitMeter.astro';
+import FairRank from '../../components/offhand/FairRank.astro';
 
 ## The problem
 
@@ -31,9 +38,13 @@ Screen time apps either nag you with limits you learn to ignore, or charge a sub
 
 **Rules first, phone second.** What gets blocked and why, streaks and points are plain functions with no phone code in them. The Android and iPhone versions will share them, and they're tested on their own.
 
+<LimitMeter />
+
 **Rewards only for finished things.** A session ended early earns nothing, and a day only counts once it's over and stayed under the goal.
 
 **Fair competition.** Friends are ranked by minutes saved against their own last week, so a light phone user and a heavy one can both win.
+
+<FairRank />
 
 **No money and no fake rewards.** No stakes to lose, and no partner offers dressed up as prizes.
 

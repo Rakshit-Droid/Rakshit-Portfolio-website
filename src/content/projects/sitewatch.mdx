@@ -17,11 +17,18 @@ links:
 shots:
   - { image: ../../assets/projects/sitewatch-radar.webp, alt: "Dark radar with a sweeping beam and two glowing points for the portfolio and the chit fund demo, under the words Both sites are working", caption: "The live radar on its first day. Every point is a real check." }
   - { image: ../../assets/projects/sitewatch-history.webp, alt: "Daily history, share of checks passed and response times for both sites, with no incidents", caption: "History builds up below the radar, one bar a day." }
+highlights:
+  - { to: "5 min", label: "between checks of each site, around the clock" }
+  - { from: "11–14 ms", to: "5–8 ms", label: "processing per run, under the free plan's 10 ms limit" }
+  - { to: "20 / 20", label: "automated tests pass, including outages and lost alerts" }
 proves: [Scheduled jobs, Handling failures, Honest reporting]
 crystal: orb
 order: 4
 draft: false
 ---
+
+import Flow from '../../components/figures/Flow.astro';
+import Budget from '../../components/sitewatch/Budget.astro';
 
 ## The problem
 
@@ -33,6 +40,17 @@ A site can break without anyone telling you, and a page that opens can still be 
 
 **Suspect itself first.** If every site fails at once, it checks whether anything else answers. If not, it records a gap instead of an outage.
 
+<Flow
+  title="What happens when a check fails"
+  steps={[
+    { title: 'A check fails', text: 'The page did not open, or the right text was missing.' },
+    { title: 'Try again', text: 'A minute later. A brief blip never counts.' },
+    { title: 'Is it me?', text: 'If every site failed at once, it checks whether anything else answers.' },
+    { title: 'Gap or outage', text: 'Nothing answers: a gap in its own records. Others answer: the site is down.' },
+    { title: 'One alert', text: 'One message when it goes down, one when it comes back.', key: true },
+  ]}
+/>
+
 **Never show old results as good news.** If the checks stop, the page says so.
 
 **Don't send the same alert twice.** A refused message is tried again. One with no answer isn't, because it may have arrived.
@@ -40,6 +58,8 @@ A site can break without anyone telling you, and a page that opens can still be 
 ## What went wrong
 
 The free hosting plan allows 10 milliseconds of processing per run. The first live version used 11 to 14. I gave each site its own minute and made the link checks smaller, which brought site checks down to about 5 to 8.
+
+<Budget />
 
 ## Result
 

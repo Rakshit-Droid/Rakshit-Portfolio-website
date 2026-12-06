@@ -17,11 +17,17 @@ links:
 shots:
   - { image: ../../assets/projects/neet-companion-home.webp, alt: "NEET Companion home page with the rank predictor", caption: "The free rank predictor on the home page." }
   - { image: ../../assets/projects/neet-companion-list.webp, alt: "Choice-filling section with an example ordered list of colleges marked Reach, Moderate and Safe", caption: "The choice list, the paid part of the product. Example order." }
+highlights:
+  - { to: "Free", label: "rank predictors, the college directory and the state explorer" }
+  - { to: "Credits", label: "paid only for building a choice list" }
+  - { to: "1 list", label: "for each counselling round, because cutoffs change between rounds" }
 proves: [Working with real data, Shipping a product, Pricing decisions]
 crystal: spire
 order: 2
 draft: false
 ---
+
+import Rounds from '../../components/neet/Rounds.astro';
 
 ## The problem
 
@@ -30,6 +36,8 @@ In medical admissions, a badly ordered choice list can cost a student a seat. Th
 ## Decisions
 
 **One list for each round.** Cutoffs loosen as seats are taken, so one list for the whole process leaves options out.
+
+<Rounds />
 
 **A fixed algorithm, not an AI model.** The same inputs give the same list.
 

@@ -17,11 +17,18 @@ links:
 shots:
   - { image: ../../assets/projects/chit-fund-today.webp, alt: "Today screen listing who owes money, how much is outstanding and recent payments", caption: "What's owed today and who to remind. Made-up data." }
   - { image: ../../assets/projects/chit-fund-page.webp, alt: "One member's ledger page showing amounts paid, the payout taken in month nine and each monthly line", caption: "One member's page, with their payout and monthly lines. Made-up data." }
+highlights:
+  - { to: "1 receipt", label: "per payment, however many pages it fills" }
+  - { to: "0", label: "real customers, names or rates in the demo" }
+  - { to: "87 / 87", label: "automated tests pass, including repeated saves and undone payouts" }
 proves: [Money rules in code, Safe corrections, Protecting private data]
 crystal: diamond
 order: 3
 draft: false
 ---
+
+import Receipts from '../../components/chit/Receipts.astro';
+import Carry from '../../components/chit/Carry.astro';
 
 ## The problem
 
@@ -31,7 +38,13 @@ In a chit fund, members pay every month and take turns receiving a payout. On pa
 
 **One payment, one receipt.** A payment can appear on several pages, so totals come from receipts and never from adding up the lines.
 
+<Receipts />
+
 **Saving twice changes nothing.** A corrected receipt replaces itself instead of being counted again.
+
+**Short or extra carries over.** Whatever a member pays short or extra moves into the next month.
+
+<Carry />
 
 **Doubt stays visible.** An unclear entry is marked for checking instead of being treated as certain.
 

@@ -1,0 +1,46 @@
+---
+// A shortfall carries into the next month, and an overpayment comes off it. Made-up amounts.
+const months = [
+  { name: 'Month 1', due: 3000, paid: 2500, note: '₹500 short, carried' },
+  { name: 'Month 2', due: 3500, paid: 4000, note: '₹500 extra, carried', extra: 500 },
+  { name: 'Month 3', due: 2500, paid: 2500, note: 'Settled' },
+];
+const max = 4000;
+const at = (v: number) => `${(v / max) * 100}%`;
+---
+<figure class="fig anim carry">
+  <div class="fig-panel">
+    <div class="top"><span class="fig-title">One page over three months, with a ₹3,000 monthly due</span><span class="fig-legend" aria-hidden="true"><span><i class="k-due"></i>Due</span><span><i class="k-paid"></i>Paid</span></span></div>
+    {months.map((m, i) => (
+      <div class="row" style={`--i: ${i}`}>
+        <span class="name">{m.name}</span>
+        <span class="bars" role="img" aria-label={`${m.name}: ₹${m.due.toLocaleString('en-IN')} due, ₹${m.paid.toLocaleString('en-IN')} paid. ${m.note}.`}>
+          <span class="due" style={`width: ${at(m.due)}`}><b>₹{m.due.toLocaleString('en-IN')}</b></span>
+          <span class="paid" style={`width: ${at(m.paid)}`}><b>₹{m.paid.toLocaleString('en-IN')}</b></span>
+        </span>
+        <span class="mnote">{m.note}</span>
+      </div>
+    ))}
+  </div>
+  <figcaption>Made-up amounts. Month 2 is due ₹3,000 plus the ₹500 carried; month 3 is ₹3,000 less the ₹500 paid ahead.</figcaption>
+</figure>
+
+<script>import '../figures/play';</script>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .6rem; }
+  .k-due { background: #3a2d29; }
+  .k-paid { background: var(--color-peach); }
+  .row { display: grid; grid-template-columns: 5.5rem 1fr 10rem; gap: 1rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--color-line); }
+  .name { color: var(--color-text); font-weight: 600; }
+  .bars { display: flex; flex-direction: column; gap: 3px; }
+  .due, .paid { display: flex; align-items: center; height: 1.25rem; padding-left: .5rem; border-radius: 0 4px 4px 0; font-size: .78rem; transform-origin: left; }
+  .due { background: #3a2d29; color: var(--color-text); }
+  .paid { background: var(--color-peach); color: #1a0d08; }
+  .mnote { color: var(--color-muted); font-size: .9rem; }
+
+  .carry.wait:not(.play) .paid { transform: scaleX(0); }
+  .carry.play .paid { animation: grow .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.2s + var(--i) * .4s); }
+  @keyframes grow { from { transform: scaleX(0); } }
+  @media (max-width: 40rem) { .row { grid-template-columns: 1fr; gap: .4rem; } }
+</style>

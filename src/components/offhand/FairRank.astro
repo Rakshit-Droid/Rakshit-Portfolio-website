@@ -1,0 +1,59 @@
+---
+// The demo's sample friends (made up): ranked by minutes saved against their own last week, not by total.
+const rows = [
+  { name: 'Asha', before: 690, now: 520 },
+  { name: 'Kabir', before: 640, now: 610 },
+  { name: 'Meera', before: 450, now: 470 },
+].map((r) => ({ ...r, saved: r.before - r.now })).sort((a, b) => b.saved - a.saved);
+const max = 720;
+const at = (m: number) => `${(m / max) * 100}%`;
+---
+<figure class="fig anim rank">
+  <div class="fig-panel">
+    <div class="top"><span class="fig-title">This week's ranking</span><span class="fig-legend" aria-hidden="true"><span><i class="k-before"></i>Last week</span><span><i class="k-now"></i>This week</span></span></div>
+    <ol class="rows">
+      {rows.map((r, i) => (
+        <li class="row" style={`--a: ${at(r.before)}; --b: ${at(r.now)}; --i: ${i}`}>
+          <span class="pos">{i + 1}</span>
+          <span class="name">{r.name}<span class="fig-note"> sample</span></span>
+          <span class="track" role="img" aria-label={`${r.name}: ${r.before} minutes last week, ${r.now} this week`}>
+            <span class:list={['link', { up: r.saved < 0 }]}></span>
+            <span class="dot before"></span><span class="dot now"></span>
+          </span>
+          <span class:list={['saved', { worse: r.saved < 0 }]}>{r.saved >= 0 ? `${r.saved} min saved` : `${-r.saved} min more`}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figcaption>Minutes on chosen apps over a week. Meera uses her phone least but ranks last, because she used it more than her own last week. A heavy user who cuts back can win.</figcaption>
+</figure>
+
+<script>import '../figures/play';</script>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .6rem; }
+  .k-before { background: #7d6a63; }
+  .k-now { background: var(--color-peach); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 1.6rem 7rem 1fr 8rem; align-items: center; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--color-line); }
+  .pos { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 99px; background: #241b18; color: var(--color-peach); font-weight: 700; font-size: .85rem; }
+  .row:first-child .pos { background: var(--color-peach); color: #1a0d08; }
+  .name { color: var(--color-text); font-weight: 600; }
+  .track { position: relative; height: 1.2rem; }
+  .track::before { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--color-line); }
+  .link { position: absolute; top: calc(50% - 2px); height: 4px; left: var(--b); width: calc(var(--a) - var(--b)); background: var(--color-peach); border-radius: 2px; }
+  .link.up { left: var(--a); width: calc(var(--b) - var(--a)); background: #7d6a63; }
+  .dot { position: absolute; top: 50%; width: .9rem; height: .9rem; translate: -50% -50%; border-radius: 99px; box-shadow: 0 0 0 2px #0a0807; }
+  .before { left: var(--a); background: #7d6a63; }
+  .now { left: var(--b); background: var(--color-peach); }
+  .saved { color: var(--color-text); font-weight: 700; font-size: .95rem; }
+  .saved.worse { color: var(--color-muted); font-weight: 400; }
+
+  .rank.wait:not(.play) .now { left: var(--a); opacity: 0; }
+  .rank.wait:not(.play) .link { opacity: 0; }
+  .rank.play .now { animation: slide .9s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.2s + var(--i) * .25s); }
+  .rank.play .link { animation: fade .4s ease-out backwards; animation-delay: calc(.8s + var(--i) * .25s); }
+  @keyframes slide { from { left: var(--a); opacity: 0; } 20% { opacity: 1; } }
+  @keyframes fade { from { opacity: 0; } }
+  @media (max-width: 40rem) { .row { grid-template-columns: 1.6rem 1fr auto; } .track { grid-column: 2 / -1; grid-row: 2; } }
+</style>

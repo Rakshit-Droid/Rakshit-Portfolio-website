@@ -17,11 +17,19 @@ links:
 shots:
   - { image: ../../assets/projects/enquiry-desk-review.webp, alt: "Dashboard showing a refund enquiry flagged for care, with an editable draft reply and Approve and Reject buttons", caption: "A refund request, flagged and waiting for a person. Made-up data, demo mode." }
   - { image: ../../assets/projects/enquiry-desk-sent.webp, alt: "Dashboard showing an approved reply and its history from received to email sent", caption: "An approved reply with its full history. In demo mode the email is saved to a file." }
+highlights:
+  - { to: "0", label: "replies sent without a person approving them" }
+  - { to: "5 fields", label: "are all the model can fill. It can't send, approve or hide anything." }
+  - { to: "20 / 20", label: "automated tests pass, including timeouts, restarts and double clicks" }
 proves: [Webhooks and signatures, Job queues and retries, Checking AI output, Testing failures]
 crystal: tablet
 order: 1
 draft: false
 ---
+
+import Fields from '../../components/enquiry/Fields.astro';
+import SafetyNet from '../../components/enquiry/SafetyNet.astro';
+import RetryBug from '../../components/enquiry/RetryBug.astro';
 
 ## The problem
 
@@ -31,16 +39,22 @@ Small teams answer the same kinds of questions all day, but a wrong automatic re
 
 **The model suggests and the code decides.** It can only fill five fields, so even a fooled model can't send, approve or hide anything.
 
+<Fields />
+
 **Jobs live in the database.** If the server restarts, sorting picks up where it left off.
 
 **Alerts retry, emails don't.** A repeated alert is a small annoyance. A repeated email reaches a customer.
 
 ## What went wrong
 
-The retry wait was counted from before the model was called. A 30-second timeout used up the whole 5-second wait, so it tried again at once. The wait now starts when the attempt ends, and a test covers it.
+The retry wait was counted from before the model was called, so a 30-second timeout used up the whole 5-second wait.
+
+<RetryBug />
 
 ## Result
 
-All 20 automated tests pass, covering duplicate enquiries, timeouts, bad model answers, double clicks and restarts. On 20 made-up enquiries, the keyword safety net on its own flagged 6 of the 14 that needed care, which is why every reply needs approval.
+All 20 automated tests pass, covering duplicate enquiries, timeouts, bad model answers, double clicks and restarts. A keyword safety net checks every message too, but on its own it isn't enough:
+
+<SafetyNet />
 
 **Not proven yet:** it runs in demo mode with canned replies. The Gemini, Discord and email connections are built but haven't been tested live, so there's no AI accuracy figure.

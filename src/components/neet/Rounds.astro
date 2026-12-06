@@ -1,0 +1,54 @@
+---
+// An illustration, not data: as seats fill, cutoffs loosen, so the same college can move from Reach to Safe.
+const rounds = ['Round 1', 'Round 2', 'Round 3'];
+const colleges = [
+  { name: 'College A', bands: ['reach', 'reach', 'moderate'] },
+  { name: 'College B', bands: ['reach', 'moderate', 'safe'] },
+  { name: 'College C', bands: ['moderate', 'safe', 'safe'] },
+];
+const label: Record<string, string> = { reach: 'Reach', moderate: 'Moderate', safe: 'Safe' };
+---
+<figure class="fig anim rounds">
+  <div class="fig-panel">
+    <div class="fig-title">The same student, the same colleges, three rounds</div>
+    <div class="fig-note">An illustration of why each round gets its own list. Not real data.</div>
+    <table>
+      <thead><tr><th></th>{rounds.map((r) => <th scope="col">{r}</th>)}</tr></thead>
+      <tbody>
+        {colleges.map((c, ci) => (
+          <tr>
+            <th scope="row">{c.name}</th>
+            {c.bands.map((b, ri) => <td><span class={`band ${b}`} style={`--i: ${ri * 3 + ci}`}>{label[b]}</span></td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="fig-legend legend"><span><i class="reach"></i>Reach: unlikely, but possible</span><span><i class="moderate"></i>Moderate</span><span><i class="safe"></i>Safe: likely</span></div>
+  </div>
+  <figcaption>Cutoffs loosen as seats are taken, so a single list made before Round 1 would leave out colleges that come within reach later.</figcaption>
+</figure>
+
+<script>import '../figures/play';</script>
+
+<style>
+  table { width: 100%; margin-top: 1rem; border-collapse: separate; border-spacing: .5rem; }
+  th { color: var(--color-muted); font-weight: 500; font-size: .85rem; text-align: left; }
+  th[scope='row'] { color: var(--color-text); font-weight: 600; font-size: 1rem; }
+  .band { display: block; padding: .55rem .8rem; border-radius: .45rem; font-weight: 600; font-size: .9rem; text-align: center; }
+  .reach, .legend .reach { background: #2a201d; color: var(--color-muted); }
+  .moderate, .legend .moderate { background: #c98f7a; color: #1a0d08; }
+  .safe, .legend .safe { background: var(--color-peach); color: #1a0d08; }
+  .legend { margin-top: .8rem; }
+  .legend i { border-radius: 3px; }
+  .legend .reach { border: 1px solid #6b5751; }
+
+  .rounds.wait:not(.play) .band { opacity: 0; }
+  .rounds.play .band { animation: fade .4s ease-out backwards; animation-delay: calc(.15s + var(--i) * .12s); }
+  @keyframes fade { from { opacity: 0; transform: translateY(.3rem); } }
+  @media (max-width: 30rem) {
+    table { table-layout: fixed; border-spacing: .2rem; }
+    th[scope='row'] { width: 3.6rem; font-size: .8rem; }
+    th { font-size: .72rem; }
+    .band { padding: .4rem .1rem; font-size: .68rem; }
+  }
+</style>

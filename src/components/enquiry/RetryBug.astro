@@ -1,0 +1,59 @@
+---
+// The retry bug: the 5-second wait was counted from the start of the attempt, so a 30-second timeout used it up.
+const span = 40;
+const at = (s: number) => `${(s / span) * 100}%`;
+const rows = [
+  { name: 'Before the fix', wait: [0, 5], retry: 30, verdict: 'Tried again at once' },
+  { name: 'After the fix', wait: [30, 35], retry: 35, verdict: 'Waits 5 seconds first' },
+];
+---
+<figure class="fig anim bug">
+  <div class="fig-panel">
+    <div class="fig-title">One failed call to the model, then a retry</div>
+    {rows.map((r, i) => (
+      <div class="row" style={`--i: ${i}`}>
+        <div class="name">{r.name}<span class="fig-note">{r.verdict}</span></div>
+        <div class="track" role="img" aria-label={`${r.name}: the call times out at 30 seconds; the 5-second wait runs from ${r.wait[0]} to ${r.wait[1]} seconds; the retry starts at ${r.retry} seconds.`}>
+          <span class="call" style={`left: 0; width: ${at(30)}`}>Call times out after 30 s</span>
+          <span class:list={['hold', { lost: i === 0 }]} style={`left: ${at(r.wait[0])}; width: ${at(r.wait[1] - r.wait[0])}`}>wait</span>
+          <span class="retry" style={`left: ${at(r.retry)}`}>retry</span>
+        </div>
+      </div>
+    ))}
+    <div class="axis" aria-hidden="true">{[0, 10, 20, 30, 40].map((s) => <span style={`left: ${at(s)}`}>{s} s</span>)}</div>
+  </div>
+  <figcaption>The wait was counted from before the call, so it had already run out by the time the call failed. Now it starts when the attempt ends, and a test checks it.</figcaption>
+</figure>
+
+<script>import '../figures/play';</script>
+
+<style>
+  .row { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
+  .name { display: flex; flex-direction: column; color: var(--color-text); font-weight: 600; line-height: 1.3; }
+  .name .fig-note { font-weight: 400; }
+  .track { position: relative; height: 3.4rem; }
+  .call, .hold { position: absolute; top: .3rem; height: 1.9rem; display: flex; align-items: center; padding: 0 .6rem; border-radius: 4px; font-size: .8rem; white-space: nowrap; overflow: hidden; }
+  .call { background: #2a201d; color: var(--color-muted); }
+  .hold { z-index: 1; background: var(--color-peach); color: #1a0d08; font-weight: 600; }
+  .hold.lost { top: 2.3rem; height: .9rem; padding: 0; background: repeating-linear-gradient(135deg, #c98f7a 0 4px, transparent 4px 8px); font-size: 0; overflow: visible; }
+  .hold.lost::after { content: 'the 5 s wait ran out during the call'; position: absolute; left: calc(100% + .4rem); top: -.2rem; color: var(--color-muted); font-size: .75rem; font-weight: 400; }
+  .retry { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-text); }
+  .retry::after { content: 'retry'; position: absolute; left: .4rem; top: .45rem; color: var(--color-text); font-size: .8rem; font-weight: 600; }
+  .retry { font-size: 0; }
+  .axis { position: relative; height: 1.4rem; margin: .5rem 0 0 10.5rem; color: var(--color-muted); font-size: .8rem; }
+  .axis span { position: absolute; translate: -50% 0; white-space: nowrap; }
+  .axis span:first-child { translate: 0 0; }
+  .axis span:last-child { translate: -100% 0; }
+
+  .bug.wait:not(.play) .retry { opacity: 0; }
+  .bug.play .call { animation: grow 1.2s linear backwards; animation-delay: calc(.2s + var(--i) * 1.6s); transform-origin: left; }
+  .bug.play .hold, .bug.play .retry { animation: fade .3s ease-out backwards; animation-delay: calc(1.4s + var(--i) * 1.6s); }
+  @keyframes grow { from { transform: scaleX(0); } }
+  @keyframes fade { from { opacity: 0; } }
+
+  @media (max-width: 40rem) {
+    .row { grid-template-columns: 1fr; }
+    .axis { margin-left: 0; }
+    .call { font-size: .7rem; }
+  }
+</style>
