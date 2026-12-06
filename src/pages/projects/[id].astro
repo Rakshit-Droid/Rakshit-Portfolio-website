@@ -21,7 +21,7 @@ const { Content } = await render(project);
         <p class="mt-6 max-w-[40ch] text-xl text-muted">{data.summary}</p>
         {data.draft && <p class="note mt-6 inline-block">Draft, local preview only. {data.draftReason}</p>}
         {data.links.length > 0 && <p class="mt-8 flex flex-wrap gap-3">{data.links.map((l, i) => <a class:list={['pill', { solid: i === 0 }]} href={l.url}>{l.label}</a>)}</p>}
-        {data.privateCode && <p class="mt-5 max-w-[46ch] text-muted">The code is private because this is a live product. Happy to walk through how it works.</p>}
+        {data.privateCode && <p class="mt-5 max-w-[46ch] text-muted">{data.privateCodeNote}</p>}
       </div>
       <Crystal cut={data.crystal} apart={0.85} class="mx-auto h-80 w-full max-w-sm md:h-[26rem]" />
     </div>

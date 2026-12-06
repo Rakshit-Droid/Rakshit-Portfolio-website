@@ -1,0 +1,36 @@
+---
+import { heldBack } from '../../data/frontline';
+---
+<figure class="fig anim scores">
+  <div class="fig-panel">
+    <span class="fig-title">Held-back tasks handled correctly, by kind</span>
+    <ol class="rows">
+      {heldBack.map((r, i) => (
+        <li class="row" style={`--w: ${(r.right / r.of) * 100}%; --i: ${i}`}>
+          <span class="label">{r.kind}<span class="fig-note">{r.note}</span></span>
+          <span class="track" role="img" aria-label={`${r.right} of ${r.of}`}><span class="bar"></span></span>
+          <span class="nums"><b>{r.right}</b>/{r.of}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figcaption>107 tasks kept aside and run once, after the settings were frozen. In all of them: 0 refunds or order changes that shouldn't have happened, and 0 cases that needed a person but didn't get one.</figcaption>
+</figure>
+
+<script>import '../figures/play';</script>
+
+<style>
+  .rows { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .row { display: grid; grid-template-columns: 16rem 1fr 4rem; align-items: center; gap: .3rem 1.25rem; padding: .7rem 0; border-top: 1px solid var(--color-line); }
+  .label { color: var(--color-text); }
+  .label .fig-note { display: block; font-size: .82rem; }
+  .track { height: .55rem; border-radius: 99px; background: var(--color-line); overflow: hidden; }
+  .bar { display: block; height: 100%; width: var(--w); border-radius: 99px; background: var(--color-peach); }
+  .nums { text-align: right; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  .nums b { color: var(--color-text); }
+  .scores.wait:not(.play) .bar { width: 0; }
+  .scores.play .bar { animation: grow .9s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.15s + var(--i) * .15s); }
+  @keyframes grow { from { width: 0; } }
+  @media (max-width: 52rem) { .row { grid-template-columns: 1fr 3.5rem; } .track { grid-column: 1 / -1; grid-row: 2; } }
+  @media (forced-colors: active) { .bar { background: Highlight; } }
+</style>

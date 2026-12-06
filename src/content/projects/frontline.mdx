@@ -1,0 +1,62 @@
+---
+title: Frontline
+summary: An AI support agent for a made-up shop that answers from its help pages, refunds small amounts itself, and hands anything risky to a person.
+type: Personal project
+date: December 2026
+kinds: [ai, automation]
+tools: [TypeScript, PostgreSQL, pgvector, Ollama, Qwen3]
+part: My own project, built with Claude Code. The shop, customers and orders are made up; the AI model runs on my own laptop, so it costs nothing.
+steps:
+  - { name: Read, text: "Each message is checked for legal threats, chargebacks, data requests and anger first." }
+  - { name: Check, text: "Order work needs the account email and the last 4 digits of its phone number." }
+  - { name: Decide, text: "Return windows, amounts and limits are worked out in code, not by the AI." }
+  - { name: Answer, text: "Other questions are answered only from help pages this customer may see, with the page cited." }
+  - { name: Hand over, text: "Big refunds, failed checks and anything unsure become a ticket for a person, with the reason." }
+links:
+  - { label: Replay the conversations, url: "https://frontline-agent-roan.vercel.app/" }
+privateCode: true
+privateCodeNote: The code is private for now. Happy to walk through how it works.
+highlights:
+  - { to: "97/107", label: "tasks handled correctly, on tasks kept aside until the end" }
+  - { to: "0", label: "refunds or order changes that shouldn't have happened" }
+  - { to: "0", label: "cases that needed a person but didn't get one" }
+proves: [AI agents with limits, Knowledge search, Honest testing]
+crystal: shield
+order: 8
+draft: false
+---
+
+import Chat from '../../components/frontline/Chat.astro';
+import Scores from '../../components/frontline/Scores.astro';
+
+## The problem
+
+Companies want an AI that answers customers from their own help pages and takes care of simple requests. The risk is an AI that says something wrong with confidence, shows a customer a staff-only note, or gives money away because a message asked nicely.
+
+## Decisions
+
+**A knowledge hub with permissions.** The shop's 80 help pages sit in PostgreSQL with pgvector. Each one is tagged with who may read it: any customer, Silver or Gold members, or a staff team. Searches filter on those tags, and a test of 7 kinds of reader, 134 questions and 3 search types found no leaks.
+
+**Answers only from the pages.** The AI is given the closest pages and must cite the ones it used. If it doesn't, or cites one it wasn't given, the reply becomes "I don't know" and a ticket for a person.
+
+**Money and dates in code.** Both AI models I tested said "yes" to returning a lamp three weeks after its 10-day window. So the AI never decides an order: plain code works out the return windows and amounts. The limits are checked again just before anything is written: no refund over ₹2,000, no credit over ₹300.
+
+<Chat />
+
+**A small local model.** On practice questions qwen3:8b got 68 of 80 right against 65 for qwen3:4b, but took 7.0 seconds instead of 2.9 and invented a shop in Pune and an iPhone app. I chose the smaller one.
+
+**Practice and held-back tasks.** I wrote 219 short conversations with what a good support person would do, and split them in two. I tuned on the practice half, saved the settings, then ran the rest once.
+
+## What went wrong
+
+The first practice run sent general questions like "Can I still return my bookshelf?" down the order path, asking for an email and phone digits. Order work now starts only with an order number or "my order".
+
+Product names don't always lead to the right page: "kettle" didn't find the electronics returns page, so the AI quoted kitchen's 30 days.
+
+## Result
+
+<Scores />
+
+When five help pages were changed, deleted or made staff-only, the agent kept quoting the old text until the knowledge hub was updated. After that, a stale-page check found nothing left, and the agent gave the new answer each time.
+
+**Not proven yet:** I made up the shop, wrote the tasks and wrote the marking, so real customers will be messier. It is one model on one laptop. One held-back answer was right but my automatic marking scored it wrong; I left the score as it was. The refund rules live in code, so editing a help page doesn't change them.

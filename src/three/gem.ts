@@ -47,6 +47,19 @@ function orb(): Plane[] {
   return out;
 }
 
+/** Flat front and back with bevelled edges; straight sides that turn in to a point below. */
+function shield(): Plane[] {
+  const out: Plane[] = [top(0.72)];
+  for (const s of [-1, 1]) {
+    out.push(plane(0, 0, s, 0.2));                 // front and back
+    out.push(plane(s, 0.05, 0, 0.62));             // sides
+    out.push(plane(s, -0.95, 0, 0.5));             // lower edges, meeting in a point
+    out.push(plane(0, 0.7, s, 0.6));               // top bevels
+    for (const x of [-1, 1]) out.push(plane(x, 0, s * 1.3, 0.62), plane(x, -0.9, s * 1.2, 0.58)); // side and lower bevels
+  }
+  return out;
+}
+
 /** Every crystal on the site: its shape, how much of its space it fills, and the colour of the light inside. */
 export const cuts = {
   home: { planes: home, size: 1, hue: null },
@@ -58,6 +71,8 @@ export const cuts = {
   pyramid: { planes: () => [...ring(5, 0.6, 0.5, 0), ...ring(5, -2.2, 0.75, -0.55, 0.5)], size: 0.8, hue: 0.06 },
   // Six straight sides with bevelled ends, like a column of measured readings.
   prism: { planes: () => [...ring(6, 0, 0.5), ...ring(6, 0.9, 0.5, 0.62, 0.5), ...ring(6, -0.9, 0.5, -0.62, 0.5), top(0.9), bottom(0.9)], size: 0.85, hue: 0.14 },
+  // A shield: flat front and back, wide at the top, coming to a point, for an agent that guards what it may do.
+  shield: { planes: shield, size: 0.9, hue: 0.32 },
 } satisfies Record<string, { planes: () => Plane[]; size: number; hue: number | null }>;
 export type Cut = keyof typeof cuts;
 
