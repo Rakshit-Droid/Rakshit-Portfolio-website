@@ -3,23 +3,23 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import Crystal from './Crystal.astro';
+import { getProjects } from '../data/site';
 
 interface Props { project: CollectionEntry<'projects'> }
 const { project } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
+const number = String((await getProjects()).findIndex((p) => p.id === project.id) + 1).padStart(2, '0');
 ---
-<div class="grid items-center gap-10 md:grid-cols-[1fr_20rem]">
-  <div>
-    <h1 class="title">{data.title}</h1>
-    <p class="mt-6 max-w-[40ch] text-xl text-muted">{data.summary}</p>
-    {data.draft && <p class="note mt-6 inline-block">Draft, local preview only. {data.draftReason}</p>}
-    {data.links.length > 0 && <p class="mt-8 flex flex-wrap gap-3">{data.links.map((l, i) => <a class:list={['pill', { solid: i === 0 }]} href={l.url}>{l.label}</a>)}</p>}
-    {data.privateCode && <p class="mt-5 max-w-[46ch] text-muted">{data.privateCodeNote}</p>}
-  </div>
-  <Crystal cut={data.crystal} apart={0.85} class="mx-auto h-80 w-full max-w-sm md:h-[26rem]" />
-</div>
+<header class="case-head">
+  <span class="case-no" aria-hidden="true">{number}</span>
+  <p class="text-sm uppercase tracking-[.2em] text-ember">{data.type}</p>
+  <h1 class="title mt-3">{data.title}</h1>
+  <p class="mt-6 max-w-[40ch] text-xl text-muted">{data.summary}</p>
+  {data.draft && <p class="note mt-6 inline-block">Draft, local preview only. {data.draftReason}</p>}
+  {data.links.length > 0 && <p class="mt-8 flex flex-wrap gap-3">{data.links.map((l, i) => <a class:list={['pill', { solid: i === 0 }]} href={l.url}>{l.label}</a>)}</p>}
+  {data.privateCode && <p class="mt-5 max-w-[46ch] text-muted">{data.privateCodeNote}</p>}
+</header>
 
 <dl class="mt-16 grid gap-8 border-y border-line py-8 md:grid-cols-3">
   <div><dt class="font-semibold">My part</dt><dd class="mt-1 text-muted">{data.part}</dd></div>
@@ -58,7 +58,7 @@ const { Content } = await render(project);
   <h2 id={`how-${project.id}`} class="heading">How it works</h2>
   <ol class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
     {data.steps.map((s, i) => (
-      <li class="border-t-2 border-peach pt-4">
+      <li class="border-t-2 border-accent pt-4">
         <strong class="text-lg">{i + 1}. {s.name}</strong>
         <p class="mt-1 text-muted">{s.text}</p>
       </li>

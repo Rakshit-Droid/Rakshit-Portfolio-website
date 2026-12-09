@@ -49,15 +49,15 @@ const labelled: Record<string, { text: string; at: string }> = {
   .mt { margin-top: .2rem; }
   .plot { margin: 1.5rem 0 0 2.6rem; }
   .area { position: relative; height: clamp(18rem, 40vw, 26rem); border-left: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
-  .grid { position: absolute; left: 0; right: 0; height: 1px; background: #1c1513; }
+  .grid { position: absolute; left: 0; right: 0; height: 1px; background: #181213; }
   .grid b, .line b { position: absolute; right: calc(100% + .5rem); top: -.6rem; font-weight: 400; font-size: .8rem; color: var(--color-muted); white-space: nowrap; }
-  .line { position: absolute; left: 0; right: 0; height: 1px; background: rgb(255 201 179 / .6); }
-  .line b { right: auto; left: .5rem; top: .3rem; color: var(--color-peach); }
-  .good { position: absolute; left: 0; right: 0; top: 0; background: rgb(255 201 179 / .05); }
+  .line { position: absolute; left: 0; right: 0; height: 1px; background: rgb(200 34 45 / .6); }
+  .line b { right: auto; left: .5rem; top: .3rem; color: var(--color-accent); }
+  .good { position: absolute; left: 0; right: 0; top: 0; background: rgb(200 34 45 / .05); }
   .pt { position: absolute; width: 1.6rem; height: 1.6rem; translate: -50% 50%; border-radius: 99px; outline-offset: 2px; }
-  .pt::before { content: ''; position: absolute; inset: .4rem; border-radius: 99px; background: #7d6a63; box-shadow: 0 0 0 2px #0a0807; }
-  .pt.picked::before { inset: .2rem; background: var(--color-peach); box-shadow: 0 0 0 2px #0a0807, 0 0 0 4px rgb(255 201 179 / .5); }
-  .tip { position: absolute; z-index: 2; bottom: calc(100% + .3rem); left: 50%; translate: -50% 0; padding: .35rem .6rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #15100e; color: var(--color-text); font-size: .8rem; line-height: 1.35; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .pt::before { content: ''; position: absolute; inset: .4rem; border-radius: 99px; background: #76706f; box-shadow: 0 0 0 2px #0b0809; }
+  .pt.picked::before { inset: .2rem; background: var(--color-accent); box-shadow: 0 0 0 2px #0b0809, 0 0 0 4px rgb(200 34 45 / .5); }
+  .tip { position: absolute; z-index: 2; bottom: calc(100% + .3rem); left: 50%; translate: -50% 0; padding: .35rem .6rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #120e0f; color: var(--color-text); font-size: .8rem; line-height: 1.35; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
   .pt:hover .tip, .pt:focus-visible .tip { opacity: 1; }
   .pt:hover .lab, .pt:focus-visible .lab { opacity: 0; }
   .lab { position: absolute; left: calc(100% + .1rem); top: 50%; translate: 0 -50%; white-space: nowrap; font-size: .85rem; color: var(--color-text); pointer-events: none; }
@@ -71,7 +71,7 @@ const labelled: Record<string, { text: string; at: string }> = {
   .picker.play .pt { animation: pop .4s ease-out backwards; animation-delay: calc(.15s + var(--i) * 90ms); }
   .picker.play .pt.picked::before { animation: ring 1s ease-out 1.2s; }
   @keyframes pop { from { opacity: 0; scale: .4; } }
-  @keyframes ring { 40% { box-shadow: 0 0 0 2px #0a0807, 0 0 0 10px rgb(255 201 179 / .25); } }
+  @keyframes ring { 40% { box-shadow: 0 0 0 2px #0b0809, 0 0 0 10px rgb(200 34 45 / .25); } }
 
   @media (max-width: 40rem) {
     .lab .fig-note, .lab.left { display: none; }

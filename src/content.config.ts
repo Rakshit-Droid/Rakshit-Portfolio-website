@@ -21,7 +21,6 @@ const projects = defineCollection({
     // The headline results, shown large near the top: a before and after, and what it measures.
     highlights: z.array(z.object({ from: z.string().optional(), to: z.string(), label: z.string() })).default([]),
     proves: z.array(z.string()),
-    crystal: z.enum(['tablet', 'spire', 'diamond', 'orb', 'kite', 'pyramid', 'prism', 'shield']),
     order: z.number(),
     draft: z.boolean().default(true),
     draftReason: z.string().optional(),

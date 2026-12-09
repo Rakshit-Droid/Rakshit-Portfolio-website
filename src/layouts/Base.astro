@@ -18,7 +18,7 @@ const full = title ? `${title} | ${site.name}` : site.name;
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#020202">
+  <meta name="theme-color" content="#050304">
   <title>{full}</title>
   <meta name="description" content={description}>
   <meta property="og:title" content={full}>
@@ -34,23 +34,14 @@ const full = title ? `${title} | ${site.name}` : site.name;
       <nav aria-label="Main" class="wrap flex flex-wrap items-center gap-x-3 gap-y-1 py-5 text-[.95rem] sm:gap-x-8 sm:text-[1.0625rem]">
         {nav.map(([href, label]) => (
           <a href={href} aria-current={current(href) ? 'page' : undefined}
-            class="py-1 text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-peach aria-[current=page]:underline-offset-8">{label}</a>
+            class="py-1 text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:underline-offset-8">{label}</a>
         ))}
       </nav>
     </header>
   )}
   <main id="main" tabindex="-1" class="flex-1 outline-none"><slot /></main>
   {!bare && <Footer />}
-  <script>
-    // Runs the flowing colours only for text that can be seen.
-    const seen = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('in-view', e.isIntersecting)));
-    document.querySelectorAll('.bigname, .title, .heading, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current="page"], .pill.solid, .pill:has(input)').forEach((el) => seen.observe(el));
-    let timer = 0;
-    addEventListener('scroll', () => {
-      if (!timer) document.documentElement.classList.add('scrolling');
-      clearTimeout(timer);
-      timer = window.setTimeout(() => { timer = 0; document.documentElement.classList.remove('scrolling'); }, 140);
-    }, { passive: true });
-  </script>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 </body>
 </html>

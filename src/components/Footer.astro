@@ -1,5 +1,5 @@
 ---
-// A footer with a blurred band of crystal light that rises from the floor over the last stretch of scroll.
+// A footer with a low red light that rises from the floor over the last stretch of scroll.
 // Based on the idea of Ruixen's gradient footer, itself inspired by Dia Browser.
 import { getProjects, site } from '../data/site';
 
@@ -28,7 +28,7 @@ const columns: { title: string; links: [string, string][] }[] = [
           <div>
             <h2 class="font-semibold">{c.title}</h2>
             <ul class="mt-3">
-              {c.links.map(([label, href]) => <li><a class="block py-1.5 text-muted hover:text-text hover:underline hover:decoration-peach hover:underline-offset-4" href={href}>{label}</a></li>)}
+              {c.links.map(([label, href]) => <li><a class="block py-1.5 text-muted hover:text-text hover:underline hover:decoration-accent hover:underline-offset-4" href={href}>{label}</a></li>)}
             </ul>
           </div>
         ))}
@@ -40,9 +40,7 @@ const columns: { title: string; links: [string, string][] }[] = [
       <span>{site.place}</span>
     </div>
   </div>
-  <div class="footer-glow" aria-hidden="true">
-    <img src="/footer-glow.webp" alt="" width="1271" height="599" decoding="async">
-  </div>
+  <div class="footer-glow" aria-hidden="true"></div>
 </footer>
 <script>
   // Without this script, or with reduced motion, the glow simply sits at the end of the page.

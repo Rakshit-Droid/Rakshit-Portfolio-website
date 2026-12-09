@@ -1,6 +1,5 @@
 ---
 // Ways to reach me. Shown in a panel on the home page.
-import Crystal from './Crystal.astro';
 import { PREVIEW, site } from '../data/site';
 
 const ways = [
@@ -11,9 +10,10 @@ const ways = [
 ] as const;
 const missing = [...ways.filter((w) => !w[2]).map((w) => w[0]), ...(site.availability ? [] : ['Availability'])];
 ---
-<div class="grid items-center gap-12 md:grid-cols-[1fr_20rem]">
-  <div>
-    <h1 class="title">Contact</h1>
+<div>
+  <div class="case-head">
+    <p class="text-sm uppercase tracking-[.2em] text-ember">{site.availability ? `Available ${site.availability}` : 'Say hello'}</p>
+    <h1 class="title mt-3">Contact</h1>
     <dl class="mt-12 max-w-xl">
       {ways.filter((w) => w[2]).map(([label, text, href]) => (
         <div class="flex flex-wrap gap-x-8 border-t border-line py-5">
@@ -26,5 +26,4 @@ const missing = [...ways.filter((w) => !w[2]).map((w) => w[0]), ...(site.availab
     </dl>
     {PREVIEW && missing.length > 0 && <p class="note mt-6 inline-block">To be confirmed, and left off the built site: {missing.join(', ')}.</p>}
   </div>
-  <Crystal class="h-[28rem] w-full" />
 </div>

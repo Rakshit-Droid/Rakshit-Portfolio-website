@@ -1,6 +1,5 @@
 ---
 // The About story. Shown in a panel on the home page.
-import Crystal from './Crystal.astro';
 import { getProjects } from '../data/site';
 import { technologies } from '../data/technologies';
 
@@ -8,13 +7,11 @@ const projects = await getProjects();
 const groups = Object.entries(technologies).filter(([, names]) => names.length);
 const usedIn = (name: string) => projects.find((p) => !p.data.draft && p.data.tools.includes(name));
 ---
-<div class="grid items-center gap-10 md:grid-cols-[1fr_16rem]">
-  <div>
-    <h1 class="title">About</h1>
-    <p class="mt-6 max-w-[48ch] text-xl text-muted">I'm Rakshit, based in Hyderabad. I'm currently pursuing a Master of Computer Applications while exploring the intersection of technology, business, and creativity. I enjoy building digital products, experimenting with new technologies, and turning ideas into practical solutions.</p>
-  </div>
-  <Crystal class="h-80 w-full" />
-</div>
+<header class="case-head">
+  <p class="text-sm uppercase tracking-[.2em] text-ember">Hyderabad, India</p>
+  <h1 class="title mt-3">About</h1>
+  <p class="mt-6 max-w-[48ch] text-xl text-muted">I'm Rakshit, based in Hyderabad. I'm currently pursuing a Master of Computer Applications while exploring the intersection of technology, business, and creativity. I enjoy building digital products, experimenting with new technologies, and turning ideas into practical solutions.</p>
+</header>
 
 <div class="mt-20 grid gap-14 md:grid-cols-2">
   <section>

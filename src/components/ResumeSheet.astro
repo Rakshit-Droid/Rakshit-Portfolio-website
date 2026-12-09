@@ -48,11 +48,9 @@ const show = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/
 <style is:global>
   .sheet { display: grid; grid-template-columns: 1fr 1fr; max-width: 56rem; margin-inline: auto; outline: none; color: #1d1512; }
   .panel { position: relative; padding: 1.5rem clamp(1.4rem, 4vw, 3.25rem); background: #fdf7f2; min-width: 0; line-height: 1.5; }
-  /* Crystal light left on the paper as each piece unfolds. */
-  .panel::after { content: ''; position: absolute; inset: 0; background: url(/facets.webp) 0 0 / 26rem; opacity: var(--shine, 0); pointer-events: none; }
   .panel.wide { grid-column: 1 / -1; }
   .panel.top { padding-top: 3rem; }
-  .panel.top::before { content: ''; position: absolute; inset: 0 0 auto; height: .45rem; background: url(/facets.webp) 0 0 / 22rem; }
+  .panel.top::before { content: ''; position: absolute; inset: 0 0 auto; height: .45rem; background: linear-gradient(90deg, #7a0d16, #c8222d 50%, #7a0d16); }
   /* Overlap by a hair, so no dark line shows between the pieces. */
   .panel { box-shadow: 0 0 0 .6px #fdf7f2; }
   .panel:nth-last-child(-n + 2) { padding-bottom: 3rem; }
@@ -60,7 +58,7 @@ const show = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/
   .panel h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; }
   .panel p { margin-top: .4rem; }
   .panel .small { display: block; font-size: .95rem; color: #66544b; }
-  .panel a { text-decoration: underline; text-decoration-color: #b8694a; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .panel a { text-decoration: underline; text-decoration-color: #b01e29; text-underline-offset: .2em; overflow-wrap: anywhere; }
   .panel .small a { margin-right: 1rem; }
   .panel .contacts { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; margin-top: 1rem; font-size: .95rem; }
   .panel dl { margin-top: .5rem; }
@@ -74,7 +72,6 @@ const show = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/
     .sheet, .sheet .panel { visibility: visible !important; opacity: 1 !important; clip-path: none !important; }
     .sheet { display: block !important; max-width: none; font-size: 10pt; color: #000; }
     .panel { padding: 0 0 .8rem !important; background: #fff !important; break-inside: avoid; }
-    .panel::after { display: none; }
     .panel { box-shadow: none; }
     .panel.top { padding-top: 1rem !important; }
     .panel.top::before { height: .25rem; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
