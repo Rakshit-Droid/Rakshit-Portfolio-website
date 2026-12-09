@@ -53,6 +53,8 @@ const skills: [string, string][] = [
       <div class="layer me" data-depth="16">
         <img src={cutout.src} width={cutout.width} height={cutout.height} alt="Rakshit Raj, in a black roll-neck, looking at the camera" fetchpriority="high" decoding="async">
       </div>
+      <!-- The same name again, as a thin outline in front of me, so the letters behind my head can still be read. -->
+      <div class="layer" data-depth="8" aria-hidden="true"><p class="bigname bigname-edge">Rakshit Raj</p></div>
     </div>
 
     <section class="intro" aria-label="Introduction">
@@ -336,6 +338,8 @@ const skills: [string, string][] = [
     background: linear-gradient(180deg, #cdb6a8 0%, #9a7f72 45%, #5a4038 78%, rgb(40 24 18 / .4) 100%);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
+  /* A thin warm outline of the name in front of me, so H and I behind my head still read. */
+  .bigname-edge { background: none; -webkit-text-fill-color: transparent; -webkit-text-stroke: 2px rgb(255 214 190 / .45); filter: drop-shadow(0 0 6px rgb(255 122 51 / .25)); }
   .me { display: flex; align-items: flex-end; justify-content: center; }
   .me img {
     height: min(90svh, 130vw); width: auto; filter: sepia(.18) saturate(.95) contrast(1.06) brightness(.9);
