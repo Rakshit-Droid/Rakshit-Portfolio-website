@@ -339,7 +339,9 @@ const skills: [string, string][] = [
   .me img {
     /* Short enough that my hair starts low on the letters, so every letter of my name can be read. */
     height: min(76svh, 130vw); width: auto; filter: sepia(.18) saturate(.95) contrast(1.06) brightness(.9);
-    mask-image: linear-gradient(to top, transparent, #000 16%);
+    /* The photo ends at my right shoulder (on the left here), so that edge fades into the dark instead of stopping in a straight line. The bottom fades too. */
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .35) 7%, #000 24%), linear-gradient(to top, transparent, #000 16%);
+    mask-composite: intersect;
   }
 
   /* ---- Tagline on the left ---- */
