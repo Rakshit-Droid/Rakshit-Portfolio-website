@@ -1,0 +1,66 @@
+---
+// The About story. Shown in a panel on the home page.
+import Crystal from './Crystal.astro';
+import { getProjects } from '../data/site';
+import { technologies } from '../data/technologies';
+
+const projects = await getProjects();
+const groups = Object.entries(technologies).filter(([, names]) => names.length);
+const usedIn = (name: string) => projects.find((p) => !p.data.draft && p.data.tools.includes(name));
+---
+<div class="grid items-center gap-10 md:grid-cols-[1fr_16rem]">
+  <div>
+    <h1 class="title">About</h1>
+    <p class="mt-6 max-w-[48ch] text-xl text-muted">I'm Rakshit, based in Hyderabad. I'm currently pursuing a Master of Computer Applications while exploring the intersection of technology, business, and creativity. I enjoy building digital products, experimenting with new technologies, and turning ideas into practical solutions.</p>
+  </div>
+  <Crystal class="h-80 w-full" />
+</div>
+
+<div class="mt-20 grid gap-14 md:grid-cols-2">
+  <section>
+    <h2 class="heading">Business first-hand</h2>
+    <p class="mt-4 text-muted">I have hands-on experience working across accounting, distribution, and day-to-day business operations. Alongside that, I've explored freelancing, content creation, social media management, and sales. These experiences helped me develop a practical understanding of how businesses operate, communicate with customers, and grow.</p>
+  </section>
+  <section>
+    <h2 class="heading">Education</h2>
+    <ul class="mt-4 space-y-4 text-muted">
+      <li><strong class="block text-text">Master of Computer Applications (MCA)</strong>Wesley PG College &middot; Currently pursuing</li>
+      <li><strong class="block text-text">Bachelor of Computer Applications (BCA)</strong>Aurora's Degree College &middot; 2025</li>
+    </ul>
+  </section>
+  <section>
+    <h2 class="heading">How I work</h2>
+    <p class="mt-4 text-muted">I work across software development, product building, research, automation, and creative problem-solving. I use a combination of modern AI tools, development environments, and hands-on experimentation to turn ideas into practical solutions. My approach is tool-agnostic: I focus on choosing the right tools for the job and delivering meaningful results.</p>
+  </section>
+  {projects.length > 0 && (
+    <section>
+      <h2 class="heading">What my projects show</h2>
+      <ul class="mt-4 space-y-4 text-muted">
+        {projects.map((p) => <li><a class="link text-text" href={`#${p.id}`}>{p.data.title}</a><span class="block">{p.data.proves.join(', ')}</span></li>)}
+      </ul>
+    </section>
+  )}
+</div>
+{groups.length > 0 && (
+  <section class="mt-20 border-t border-line pt-14" aria-labelledby="tech">
+    <h2 id="tech" class="heading">Technologies I've worked with</h2>
+    <dl class="mt-8 space-y-7">
+      {groups.map(([group, names]) => (
+        <div class="grid gap-x-8 gap-y-3 sm:grid-cols-[11rem_1fr]">
+          <dt class="pt-1.5 text-muted">{group}</dt>
+          <dd>
+            <ul class="flex flex-wrap gap-2.5">
+              {names.map((name) => {
+                const project = usedIn(name);
+                return <li>{project
+                  ? <a class="tech" href={`#${project.id}`} aria-label={`${name}, used in ${project.data.title}`} title={`Used in ${project.data.title}`}>{name}</a>
+                  : <span class="tech">{name}</span>}</li>;
+              })}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}
+<p class="mt-16"><a class="pill solid" href="#contact">Get in touch</a></p>

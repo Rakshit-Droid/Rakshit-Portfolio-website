@@ -8,6 +8,8 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 
   devToolbar: { enabled: false },
+  // These pages now open as panels on the one-screen home page.
+  redirects: { '/projects': '/#work', '/about': '/#about', '/contact': '/#contact' },
   vite: { plugins: [tailwindcss()], build: { chunkSizeWarningLimit: 700 } },
   integrations: [mdx()],
 });

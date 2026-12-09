@@ -1,0 +1,30 @@
+---
+// Ways to reach me. Shown in a panel on the home page.
+import Crystal from './Crystal.astro';
+import { PREVIEW, site } from '../data/site';
+
+const ways = [
+  ['Email', site.email, site.email && `mailto:${site.email}`],
+  ['LinkedIn', site.linkedin?.replace(/^https:\/\/(www\.)?|\/$/g, ''), site.linkedin],
+  ['GitHub', site.github?.replace('https://', ''), site.github],
+  ['Résumé', site.resume && 'Read it or save the PDF', site.resume],
+] as const;
+const missing = [...ways.filter((w) => !w[2]).map((w) => w[0]), ...(site.availability ? [] : ['Availability'])];
+---
+<div class="grid items-center gap-12 md:grid-cols-[1fr_20rem]">
+  <div>
+    <h1 class="title">Contact</h1>
+    <dl class="mt-12 max-w-xl">
+      {ways.filter((w) => w[2]).map(([label, text, href]) => (
+        <div class="flex flex-wrap gap-x-8 border-t border-line py-5">
+          <dt class="w-28 text-muted">{label}</dt>
+          <dd class="min-w-0 break-words text-xl"><a class="link" href={href}>{text}</a></dd>
+        </div>
+      ))}
+      <div class="flex flex-wrap gap-x-8 border-t border-line py-5"><dt class="w-28 text-muted">Based in</dt><dd>{site.place}<span class="block text-muted">{site.zone}</span></dd></div>
+      {site.availability && <div class="flex flex-wrap gap-x-8 border-t border-line py-5"><dt class="w-28 text-muted">Available</dt><dd>{site.availability}</dd></div>}
+    </dl>
+    {PREVIEW && missing.length > 0 && <p class="note mt-6 inline-block">To be confirmed, and left off the built site: {missing.join(', ')}.</p>}
+  </div>
+  <Crystal class="h-[28rem] w-full" />
+</div>

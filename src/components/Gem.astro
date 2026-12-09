@@ -5,7 +5,8 @@ import { cuts, shatter, sides, type Cut } from '../three/gem';
 
 interface Props { cut?: Cut; apart?: number; tilt?: number; class?: string }
 const { cut = 'home', apart = 0, tilt = 0.32, class: cls } = Astro.props;
-const id = `g-${cut}-${Math.round(apart * 100)}`;
+// Unique per drawing: the same crystal can appear twice on one page, and a hidden copy's gradient wouldn't show.
+const id = `g-${cut}-${Math.round(apart * 100)}-${Math.random().toString(36).slice(2, 7)}`;
 const turn = new Euler(0.18, 0.5, -tilt);
 const lights: [Vector3, number[]][] = [
   [new Vector3(-0.5, 0.7, 0.5).normalize(), [255, 214, 194]],

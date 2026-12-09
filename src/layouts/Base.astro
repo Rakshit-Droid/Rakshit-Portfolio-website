@@ -5,9 +5,10 @@ import font from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
-interface Props { title?: string; description?: string }
-const { title, description = site.description } = Astro.props;
-const nav = [['/', 'Home'], ['/projects/', 'Projects'], ['/about/', 'About'], ['/resume/', 'Résumé'], ['/contact/', 'Contact']];
+// The home page draws its own top bar and has no footer, so it fits on one screen.
+interface Props { title?: string; description?: string; bare?: boolean }
+const { title, description = site.description, bare = false } = Astro.props;
+const nav = [['/', 'Home'], ['/#work', 'Projects'], ['/#about', 'About'], ['/resume/', 'Résumé'], ['/#contact', 'Contact']];
 const path = Astro.url.pathname;
 const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.slice(0, -1)));
 const full = title ? `${title} | ${site.name}` : site.name;
@@ -28,20 +29,22 @@ const full = title ? `${title} | ${site.name}` : site.name;
 </head>
 <body class="flex min-h-screen flex-col">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-void focus:p-4">Skip to content</a>
-  <header class="absolute inset-x-0 top-0 z-10">
-    <nav aria-label="Main" class="wrap flex flex-wrap items-center gap-x-3 gap-y-1 py-5 text-[.95rem] sm:gap-x-8 sm:text-[1.0625rem]">
-      {nav.map(([href, label]) => (
-        <a href={href} aria-current={current(href) ? 'page' : undefined}
-          class="py-1 text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-peach aria-[current=page]:underline-offset-8">{label}</a>
-      ))}
-    </nav>
-  </header>
+  {!bare && (
+    <header class="absolute inset-x-0 top-0 z-10">
+      <nav aria-label="Main" class="wrap flex flex-wrap items-center gap-x-3 gap-y-1 py-5 text-[.95rem] sm:gap-x-8 sm:text-[1.0625rem]">
+        {nav.map(([href, label]) => (
+          <a href={href} aria-current={current(href) ? 'page' : undefined}
+            class="py-1 text-muted hover:text-text aria-[current=page]:text-text aria-[current=page]:underline aria-[current=page]:decoration-peach aria-[current=page]:underline-offset-8">{label}</a>
+        ))}
+      </nav>
+    </header>
+  )}
   <main id="main" tabindex="-1" class="flex-1 outline-none"><slot /></main>
-  <Footer />
+  {!bare && <Footer />}
   <script>
     // Runs the flowing colours only for text that can be seen.
     const seen = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('in-view', e.isIntersecting)));
-    document.querySelectorAll('.title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current="page"], .pill.solid, .pill:has(input)').forEach((el) => seen.observe(el));
+    document.querySelectorAll('.bigname, .title, .heading, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current="page"], .pill.solid, .pill:has(input)').forEach((el) => seen.observe(el));
     let timer = 0;
     addEventListener('scroll', () => {
       if (!timer) document.documentElement.classList.add('scrolling');

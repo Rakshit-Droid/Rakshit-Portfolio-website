@@ -41,7 +41,7 @@
 
   /* Bold and highlighted text is cut from crystal. The extra padding keeps the tails of letters like j and g. */
   @supports (background-clip: text) or (-webkit-background-clip: text) {
-    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] {
+    .bigname, .title, .heading, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] {
       --tile: max(11rem, 3.4em);
       background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .95) 50%, transparent 58%) 0 0 / 300% 100%, url(/facets.webp) 0 0 / var(--tile) calc(var(--tile) * 5 / 7);
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
@@ -51,7 +51,7 @@
     main strong.block { padding-bottom: 0; margin-bottom: 0; }
   }
   @media (forced-colors: active) {
-    .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { background: none; -webkit-text-fill-color: currentcolor; }
+    .bigname, .title, .heading, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { background: none; -webkit-text-fill-color: currentcolor; }
   }
 
   /* Room below the links for the light to rise into. It sits behind everything, so it never covers text. */
@@ -85,41 +85,15 @@
   .crystal svg { transition: opacity .6s; }
   .crystal.live svg { opacity: 0; }
 
-  .hero { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; }
-  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; touch-action: pan-y; }
-  .gl .hero canvas { opacity: 1; }
-  .portrait {
-    position: absolute; right: 3%; bottom: 0; height: 100%; width: auto; max-width: none;
-    mask-image: linear-gradient(to right, transparent, #000 25%, #000 85%, transparent);
-  }
-  /* Transparent, not hidden, so screen readers still find the photo's description. */
-  .gl .portrait { opacity: 0; }
-  .words { position: absolute; left: clamp(1.25rem, 6vw, 6rem); bottom: clamp(2rem, 9vh, 5.5rem); max-width: 34rem; pointer-events: none; }
-  .words a, .words button { pointer-events: auto; }
-  .words h1 { font-size: clamp(3.5rem, 9vw, 8.5rem); line-height: .86; letter-spacing: -.045em; font-weight: 800; }
-  .words h1 span { display: block; font-weight: 300; }
-  html:not(.gl) #poke { display: none; }
-  #reveal {
-    position: absolute; z-index: 2; width: min(17rem, 62vw); translate: -50% -50%; text-align: center; opacity: 0; scale: .8; pointer-events: none;
-    transition: opacity .35s, scale .5s cubic-bezier(.2, 1.3, .4, 1);
-  }
-  #reveal::before { content: ''; position: absolute; inset: -2.5rem; z-index: -1; background: radial-gradient(closest-side, rgb(2 2 2 / .88) 45%, transparent); }
-  #reveal.open { opacity: 1; scale: 1; pointer-events: auto; transition-delay: .35s; }
-  @media (max-aspect-ratio: 1/1) {
-    .portrait { right: 50%; transform: translateX(50%); bottom: auto; top: 0; height: 66%; }
-    .hero::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, var(--color-void) 55%); pointer-events: none; }
-    .words { z-index: 1; bottom: 2rem; right: 1.25rem; }
-  }
 }
 
 /* The colours drift by exactly one tile, and the glint by one width, so the loop has no visible join. */
 @keyframes flow { to { background-position: 150% 0, var(--tile) calc(var(--tile) * -5 / 7); } }
 @keyframes flow-button { to { background-position: 0 0, 22rem calc(22rem * -5 / 7); } }
 
-@media (prefers-reduced-motion: reduce) { #reveal, #reveal.open { transition: none; scale: 1; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .title, .heading, .words h1, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { animation: flow 7s steps(168) infinite; animation-play-state: paused; }
+  .bigname, .title, .heading, .prose h2, main strong, dt.font-semibold, .site-footer h2, nav [aria-current='page'] { animation: flow 7s steps(168) infinite; animation-play-state: paused; }
   .pill.solid, .pill:has(:checked) { animation: flow-button 14s steps(280) infinite; animation-play-state: paused; }
   /* Only what is on screen moves, and never while the page is being scrolled. */
   .in-view { animation-play-state: running !important; }
