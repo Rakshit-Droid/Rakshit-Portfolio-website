@@ -1,22 +1,16 @@
 ---
-import ResumeSheet from '../components/ResumeSheet.astro';
-import Base from '../layouts/Base.astro';
+// The old résumé address. The résumé now opens inside the home page, so this just sends you there.
+const to = '/#resume';
 ---
-<Base title="Résumé" description="Rakshit Raj's résumé: projects, technologies, experience and education.">
-  <div class="wrap pt-32">
-    <div class="no-print case-head mb-10">
-      <p class="text-sm uppercase tracking-[.2em] text-ember">One page</p>
-      <h1 class="title mt-3">Résumé</h1>
-      <p class="mt-6 flex flex-wrap gap-3"><button class="pill solid" type="button" data-print>Save as PDF</button><a class="pill" href="/">Back to Home</a></p>
-    </div>
-    <div class="sheet-frame"><ResumeSheet /></div>
-  </div>
-</Base>
-<style is:global>
-  /* The paper sits under a low red light, like a prop on set. */
-  .sheet-frame { max-width: 56rem; margin-inline: auto; box-shadow: 0 2.5rem 6rem -1rem rgb(158 232 44 / .35), 0 0 0 1px rgb(255 255 255 / .04); }
-  @media print { .sheet-frame { box-shadow: none; } }
-</style>
-<script>
-  document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => print()));
-</script>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Résumé | Rakshit Raj</title>
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href={to}>
+    <meta http-equiv="refresh" content={`0;url=${to}`}>
+    <script is:inline define:vars={{ to }}>location.replace(to);</script>
+  </head>
+  <body><a href={to}>Open the résumé</a></body>
+</html>

@@ -13,7 +13,7 @@ export const site = {
   // Fill these in once confirmed. Empty ones are left off the built site.
   email: 'rakshitraj006@gmail.com' as string | null,
   linkedin: 'https://www.linkedin.com/in/rakshitraj27/' as string | null,
-  resume: '/resume/' as string | null,
+  resume: '/#resume' as string | null,
   availability: '24/7' as string | null,
 };
 

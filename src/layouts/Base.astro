@@ -8,7 +8,7 @@ import { site } from '../data/site';
 // The home page draws its own top bar and has no footer, so it fits on one screen.
 interface Props { title?: string; description?: string; bare?: boolean }
 const { title, description = site.description, bare = false } = Astro.props;
-const nav = [['/', 'Home'], ['/#work', 'Projects'], ['/#about', 'About'], ['/resume/', 'Résumé'], ['/#contact', 'Contact']];
+const nav = [['/', 'Home'], ['/#work', 'Projects'], ['/#about', 'About'], ['/#resume', 'Résumé'], ['/#contact', 'Contact']];
 const path = Astro.url.pathname;
 const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.slice(0, -1)));
 const full = title ? `${title} | ${site.name}` : site.name;

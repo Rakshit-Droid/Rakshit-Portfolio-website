@@ -1,18 +1,19 @@
 ---
-// The whole site on one screen: my name on the left, me in a lime frame on the right, and everything else in panels.
+// The whole site in one hero: my name on the left, me in a lime frame on the right. About, projects, the résumé and contact open in a floating section inside the hero.
 import '@fontsource-variable/hanken-grotesk/wght-italic.css';
 import cutout from '../assets/portrait-cut.webp';
 import AboutBody from '../components/AboutBody.astro';
 import ContactBody from '../components/ContactBody.astro';
-import Panel from '../components/home/Panel.astro';
 import ProjectArticle from '../components/ProjectArticle.astro';
+import ResumeSheet from '../components/ResumeSheet.astro';
 import { getProjects, site } from '../data/site';
 import Base from '../layouts/Base.astro';
 
 const projects = await getProjects();
 const n = projects.length;
 const two = (i: number) => String(i).padStart(2, '0');
-const nav = [['/', 'Home'], ['#about', 'About'], ['#work', 'Projects'], [site.resume, 'Résumé'], ['#contact', 'Contact']].filter((l): l is [string, string] => !!l[0]);
+const tabs = [['about', 'About'], ['work', 'Projects'], ['resume', 'Résumé'], ['contact', 'Contact']] as const;
+const nav: [string, string][] = [['/', 'Home'], ...tabs.map(([k, l]): [string, string] => ['#' + k, l])];
 const socials = [
   ['GitHub', site.github, 'github'],
   ['LinkedIn', site.linkedin, 'linkedin'],
@@ -73,32 +74,52 @@ const socials = [
       <a class="explore" href="#work">Explore {two(n)} projects</a>
       <span class="htrack" aria-hidden="true"><i></i></span>
     </footer>
+    <!-- Everything else opens here, inside the hero: the lime frame grows into a floating section with its own tabs. -->
+    <section class="deck" id="deck" aria-label="Details" data-deck>
+      <div class="deck-head">
+        <a class="deck-back" href="#work" data-back hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>All projects</a>
+        <nav class="deck-tabs" aria-label="Sections">
+          {tabs.map(([key, label]) => <a href={`#${key}`} data-tab={key}>{label}</a>)}
+        </nav>
+        <a class="deck-close" href="/" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></a>
+      </div>
+      <div class="deck-body" tabindex="-1" data-body>
+        <section class="view" id="about" data-view="about" aria-label="About"><AboutBody /></section>
+        <section class="view" id="work" data-view="work" aria-label="Projects">
+          <header class="case-head">
+            <p class="text-sm uppercase tracking-[.2em] text-ember">Selected work</p>
+            <h1 class="title mt-3">Projects</h1>
+            <p class="mt-6 max-w-[48ch] text-xl text-muted">{n} things I built, each with what it does and how I checked it works.</p>
+          </header>
+          <ol class="plist">
+            {projects.map((p, i) => {
+              const h = p.data.highlights[0];
+              return (
+                <li><a class="pcard" href={`#${p.id}`}>
+                  <span class="pcard-no" aria-hidden="true">{two(i + 1)}</span>
+                  <span class="pcard-kind">{p.data.type}</span>
+                  <span class="pcard-title">{p.data.title}</span>
+                  {h ? <span class="pcard-big"><strong>{h.to}</strong> {h.label}</span> : <span class="pcard-big">{p.data.summary}</span>}
+                  <span class="pcard-go">Read the case study <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                </a></li>
+              );
+            })}
+          </ol>
+        </section>
+        {projects.map((p) => <section class="view" id={p.id} data-view={p.id} data-project aria-label={p.data.title}><ProjectArticle project={p} /></section>)}
+        <section class="view" id="resume" data-view="resume" aria-label="Résumé">
+          <header class="case-head no-print">
+            <p class="text-sm uppercase tracking-[.2em] text-ember">One page</p>
+            <h1 class="title mt-3">Résumé</h1>
+            <p class="mt-6 flex flex-wrap gap-3"><button class="pill solid" type="button" data-print>Save as PDF</button></p>
+          </header>
+          <div class="sheet-frame mt-10"><ResumeSheet /></div>
+        </section>
+        <section class="view" id="contact" data-view="contact" aria-label="Contact"><ContactBody /></section>
+      </div>
+      <span class="deck-cover" aria-hidden="true" data-cover></span>
+    </section>
   </div>
-
-  <Panel id="work" label="Projects">
-    <header class="case-head">
-      <p class="text-sm uppercase tracking-[.2em] text-ember">Selected work</p>
-      <h1 class="title mt-3">Projects</h1>
-      <p class="mt-6 max-w-[48ch] text-xl text-muted">{n} things I built, each with what it does and how I checked it works.</p>
-    </header>
-    <ol class="plist">
-      {projects.map((p, i) => {
-        const h = p.data.highlights[0];
-        return (
-          <li><a class="pcard" href={`#${p.id}`}>
-            <span class="pcard-no" aria-hidden="true">{two(i + 1)}</span>
-            <span class="pcard-kind">{p.data.type}</span>
-            <span class="pcard-title">{p.data.title}</span>
-            {h ? <span class="pcard-big"><strong>{h.to}</strong> {h.label}</span> : <span class="pcard-big">{p.data.summary}</span>}
-            <span class="pcard-go">Read the case study <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
-          </a></li>
-        );
-      })}
-    </ol>
-  </Panel>
-  {projects.map((p) => <Panel id={p.id} label={p.data.title}><ProjectArticle project={p} /></Panel>)}
-  <Panel id="about" label="About"><AboutBody /></Panel>
-  <Panel id="contact" label="Contact"><ContactBody /></Panel>
 </Base>
 
 <script>
@@ -110,41 +131,98 @@ const socials = [
     addEventListener('keydown', skip, { once: true });
   }
 
-  // ---- Panels: #work, #about, #contact and #<project> open a full-screen sheet; Back, Esc and × close it. ----
-  const panels = new Map([...document.querySelectorAll<HTMLDialogElement>('dialog.panel')].map((d) => [d.id, d]));
+  // ---- The floating section: #about, #work, #resume, #contact and #<project> open it inside the hero. ----
+  const stage = document.querySelector<HTMLElement>('[data-stage]')!;
+  const deck = document.querySelector<HTMLElement>('[data-deck]')!;
+  const body = deck.querySelector<HTMLElement>('[data-body]')!;
+  const cover = deck.querySelector<HTMLElement>('[data-cover]')!;
+  const back = deck.querySelector<HTMLElement>('[data-back]')!;
+  const views = new Map([...deck.querySelectorAll<HTMLElement>('[data-view]')].map((v) => [v.dataset.view!, v]));
+  const order = [...views.keys()];
+  const tabLinks = [...deck.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
   const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.navpill a')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const ease = 'cubic-bezier(.7, 0, .25, 1)';
+  let current = '';
+  let workScroll = 0;
+  let closing = 0;
+
+  // A lime sheet sweeps across the section, then pulls away the other side.
+  function sweep(dir: number, duration = 650) {
+    if (calm.matches) return;
+    const a = dir < 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+    const c = dir < 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
+    cover.animate([{ clipPath: a }, { clipPath: 'inset(0 0 0 0)', offset: 0.45 }, { clipPath: c }], { duration, easing: ease });
+  }
+  // The new view arrives from the side it is going to: forward from the right, back from the left.
+  function arrive(v: HTMLElement, dir: number, delay: number) {
+    if (calm.matches) return;
+    v.animate([{ opacity: 0, transform: `translateX(${dir * 2.5}rem)` }, { opacity: 1, transform: 'none' }], { duration: 500, delay, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' });
+  }
+
   function sync() {
     const id = decodeURIComponent(location.hash.slice(1));
-    for (const [key, d] of panels) {
-      if (key === id) {
-        if (!d.open) { d.showModal(); d.scrollTop = 0; }
-      } else if (d.open) d.close();
+    const v = views.get(id);
+    if (!v) { if (current) hide(); return; }
+    clearTimeout(closing);
+    deck.classList.remove('leaving');
+    const isProject = 'project' in v.dataset;
+    const wasOpen = !!current;
+    const fromProject = wasOpen && 'project' in views.get(current)!.dataset;
+    const dir = !wasOpen ? 1 : isProject && current === 'work' ? 1 : id === 'work' && fromProject ? -1 : order.indexOf(id) >= order.indexOf(current) ? 1 : -1;
+    if (current === 'work') workScroll = body.scrollTop;
+    views.forEach((el, k) => el.classList.toggle('on', k === id));
+    back.hidden = !isProject;
+    const tab = isProject ? 'work' : id;
+    for (const a of tabLinks) a.dataset.tab === tab ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    markNav(tab);
+    if (!wasOpen) {
+      stage.classList.add('open');
+      if (!calm.matches) deck.animate([{ clipPath: 'inset(20% 16% 42% 26% round .2rem)', opacity: 0.6 }, { clipPath: 'inset(0 0 0 0 round 1.4rem)', opacity: 1 }], { duration: 600, easing: ease });
+      sweep(1, 800);
+      arrive(v, 1, 420);
+    } else if (id !== current) {
+      sweep(dir);
+      arrive(v, dir, 300);
     }
-    // The menu marks Home, or the panel that is open.
-    const open = panels.has(id) ? id : '';
+    body.scrollTop = id === 'work' && fromProject ? workScroll : 0;
+    current = id;
+    if (wasOpen || document.activeElement === document.body) body.focus({ preventScroll: true });
+  }
+  function hide() {
+    current = '';
+    markNav('');
+    if (calm.matches) { stage.classList.remove('open'); return; }
+    deck.classList.add('leaving');
+    closing = window.setTimeout(() => { stage.classList.remove('open'); deck.classList.remove('leaving'); }, 380);
+  }
+  function markNav(tab: string) {
     navLinks.forEach((a) => {
-      const on = open ? a.hash === `#${open}` : a.getAttribute('href') === '/';
+      const on = tab ? a.hash === `#${tab}` : a.getAttribute('href') === '/';
       a.classList.toggle('on', on);
       on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     });
   }
-  function closePanel() {
-    // Opened from this page: go back, so Back and × agree. Opened from a link elsewhere: just drop the #.
-    if (history.state?.fromHome) history.back();
-    else { history.replaceState(null, '', location.pathname + location.search); sync(); }
+  // Each step inside the section is one history entry, numbered from where it opened, so × and Esc can go all the way back out.
+  let depth = 0;
+  function close() {
+    const d = history.state?.deck;
+    if (d) history.go(-d);
+    else { history.replaceState(null, '', location.pathname + location.search); depth = 0; sync(); }
   }
-  addEventListener('hashchange', () => { history.replaceState({ fromHome: true }, ''); sync(); });
-  for (const d of panels.values()) {
-    d.addEventListener('cancel', (e) => { e.preventDefault(); closePanel(); });
-    d.querySelector('[data-close]')?.addEventListener('click', (e) => { e.preventDefault(); closePanel(); });
-  }
+  addEventListener('hashchange', () => {
+    if (views.has(decodeURIComponent(location.hash.slice(1))) && !history.state?.deck) history.replaceState({ deck: depth + 1 }, '');
+    depth = history.state?.deck ?? 0;
+    sync();
+  });
+  deck.querySelector('[data-close]')?.addEventListener('click', (e) => { e.preventDefault(); close(); });
+  navLinks[0]?.addEventListener('click', (e) => { if (current) { e.preventDefault(); close(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) close(); });
+  deck.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => print()));
   sync();
-
   // ---- Depth: the layers drift by different amounts with the pointer, the nearest the most. ----
-  const stage = document.querySelector<HTMLElement>('[data-stage]')!;
   const layers = [...stage.querySelectorAll<HTMLElement>('[data-depth]')].map((el) => ({ el, d: Number(el.dataset.depth) }));
   const fine = matchMedia('(pointer: fine)');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0, last = 0;
   function tick(t: number) {
     const k = 1 - Math.pow(0.92, Math.min(4, (t - (last || t - 16.7)) / 16.7));
@@ -183,7 +261,6 @@ const socials = [
   @keyframes tc-out { to { opacity: 0; visibility: hidden; } }
   @keyframes tc-line { to { transform: scaleX(1); } }
   @media (min-width: 48.01rem) and (min-height: 34.01rem) { html:has(.stage), html:has(.stage) body { overflow: hidden; } }
-  html:has(dialog.panel[open]) { overflow: hidden; }
 
   /* ---- Top bar ---- */
   .topbar { position: absolute; z-index: 8; inset: 1.6rem var(--pad) auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -290,7 +367,7 @@ const socials = [
     .me img { height: 100%; }
   }
 
-  /* ---- Projects panel ---- */
+  /* ---- Projects list ---- */
   .plist { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.2rem; }
   .pcard { position: relative; display: flex; flex-direction: column; gap: .4rem; height: 100%; padding: 1.5rem; border: 1px solid #1f1f1f; border-radius: 1rem; background: #0b0b0b; overflow: hidden; transition: border-color .25s, transform .25s, box-shadow .25s; }
   .pcard:hover, .pcard:focus-visible { border-color: rgb(163 236 46 / .6); transform: translateY(-3px); box-shadow: 0 0 2rem rgb(158 232 44 / .12); }
@@ -303,22 +380,72 @@ const socials = [
   .pcard-go svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
   .pcard:hover .pcard-go svg { transform: translateX(.25rem); }
 
-  /* ---- Panels ---- */
-  dialog.panel {
-    --pad: clamp(1.25rem, 3.5vw, 3.5rem);
-    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
-    background: radial-gradient(ellipse 60% 45% at 85% 0%, rgb(158 232 44 / .08), transparent 70%), var(--color-void);
-    color: var(--color-text); overflow-y: auto; overscroll-behavior: contain;
+  /* ---- The floating section ---- */
+  .deck {
+    --dpad: clamp(1.25rem, 2.6vw, 2.6rem);
+    position: absolute; z-index: 9; top: 6.4rem; bottom: 4.6rem; right: var(--pad);
+    width: calc(100vw - var(--pad) * 2 - min(30vw, 27rem) - 2rem);
+    display: none; flex-direction: column; overflow: hidden; isolation: isolate;
+    border: 1.5px solid rgb(163 236 46 / .75); border-radius: 1.4rem;
+    background: linear-gradient(160deg, rgb(14 18 9 / .86), rgb(6 6 6 / .9) 45%);
+    backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: 0 0 2.2rem rgb(158 232 44 / .22), inset 0 0 2rem rgb(158 232 44 / .06), 0 2rem 5rem -1rem rgb(0 0 0 / .8);
   }
-  dialog.panel:target:not([open]) { display: block; }
-  dialog.panel::backdrop { background: rgb(2 2 2 / .7); }
-  .panel-bar { position: sticky; top: 0; z-index: 3; display: flex; justify-content: flex-end; padding: 1rem var(--pad); pointer-events: none; }
-  .panel-close { pointer-events: auto; display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid rgb(163 236 46 / .4); border-radius: 99px; background: rgb(12 12 12 / .75); backdrop-filter: blur(8px); transition: background-color .2s; }
-  .panel-close:hover { background: rgb(163 236 46 / .12); }
-  .panel-body { padding-top: 1rem; padding-bottom: 6rem; }
-  @media (prefers-reduced-motion: no-preference) {
-    dialog.panel[open] { animation: panel-in .45s cubic-bezier(.2, .8, .2, 1); }
-    dialog.panel[open]::backdrop { animation: fade-in .3s ease-out; }
+  .stage.open .deck, .deck:has(.view:target) { display: flex; }
+  .deck.leaving { animation: deck-out .38s cubic-bezier(.7, 0, .25, 1) forwards; }
+  @keyframes deck-out { to { opacity: 0; clip-path: inset(20% 16% 42% 26% round .2rem); } }
+  .deck-cover { position: absolute; inset: 0; z-index: 5; background: linear-gradient(110deg, #c4f55e, var(--color-accent) 50%, #7cc21c); clip-path: inset(0 100% 0 0); pointer-events: none; }
+
+  .deck-head { display: flex; align-items: center; gap: 1rem; padding: .9rem var(--dpad); border-bottom: 1px solid rgb(163 236 46 / .16); }
+  .deck-tabs { display: flex; gap: .25rem; margin-right: auto; padding: .25rem; border: 1px solid #222; border-radius: 99px; background: rgb(0 0 0 / .35); }
+  .deck-tabs a { padding: .42rem 1rem; border-radius: 99px; color: #bdbdb8; font-size: .92rem; transition: color .2s, background-color .25s; }
+  .deck-tabs a:hover { color: #fff; }
+  .deck-tabs a[aria-current] { background: var(--color-accent); color: #0a0a0a; font-weight: 700; }
+  .deck-back { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .9rem .45rem .7rem; border: 1px solid rgb(163 236 46 / .5); border-radius: 99px; color: var(--color-accent); font-size: .92rem; font-weight: 600; transition: background-color .2s; }
+  .deck-back[hidden] { display: none; }
+  .deck-back:hover { background: rgb(163 236 46 / .1); }
+  .deck-back svg, .deck-close svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .deck-close { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border: 1px solid #2a2a2a; border-radius: 99px; transition: border-color .2s, color .2s; }
+  .deck-close:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+  .deck-body { position: relative; flex: 1; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; padding: 2rem var(--dpad) 4rem; outline: none; scrollbar-width: thin; scrollbar-color: rgb(163 236 46 / .4) transparent; }
+  .view { display: none; }
+  .view.on, .view:target { display: block; }
+  /* The write-ups were made for a full page; inside the section they fit its width. */
+  .deck .title { font-size: clamp(2.4rem, 4.4vw, 4.2rem); }
+  .deck .case-no { font-size: clamp(5rem, 11vw, 10rem); }
+  .deck .fig { width: 100%; }
+  .deck .sheet-frame { box-shadow: 0 1.5rem 4rem -1rem rgb(158 232 44 / .3); }
+
+  /* While it is open, my name steps back to the left and the rest of the hero makes room. */
+  .intro, .visual, .facts, .bottombar { transition: transform .7s cubic-bezier(.7, 0, .25, 1), opacity .5s, translate .7s cubic-bezier(.7, 0, .25, 1), scale .7s cubic-bezier(.7, 0, .25, 1); }
+  @media (min-width: 48.01rem) and (min-height: 34.01rem) {
+    .stage.open .intro { scale: .66; transform-origin: left center; }
+    .stage.open .intro :is(.lead, .actions) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+    .stage.open .visual { opacity: .4; translate: -12% 0; }
+    .stage.open .frame { opacity: 0; transition: opacity .3s; }
+    .stage.open :is(.facts, .bottombar) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
   }
-  @keyframes panel-in { from { opacity: 0; transform: translateY(2rem); } }
-</style>
+  .intro :is(.lead, .actions, .socials) { transition: opacity .5s .25s; }
+  @media (prefers-reduced-motion: reduce) { .intro, .visual, .facts, .bottombar, .intro * { transition: none !important; } }
+
+  /* ---- Phones and short windows: the section becomes a sheet over the page. ---- */
+  @media (max-width: 48rem), (max-height: 34rem) {
+    .deck { position: fixed; inset: .6rem; width: auto; z-index: 40; border-radius: 1.1rem; }
+    .deck-head { flex-wrap: wrap; gap: .6rem; padding: .7rem .9rem; }
+    .deck-tabs { order: 3; width: 100%; justify-content: space-between; margin-right: 0; }
+    .deck-tabs a { padding: .4rem .65rem; font-size: .86rem; }
+    .deck-close { margin-left: auto; }
+    html:has(.stage.open) { overflow: hidden; }
+  }
+
+  /* ---- Printing saves the résumé only. ---- */
+  @media print {
+    html, body { overflow: visible !important; }
+    .titlecard, .stage > :not(.deck), .deck-head, .deck-cover, .view:not(#resume), #resume .case-head { display: none !important; }
+    .stage { height: auto; min-height: 0; overflow: visible; background: none; }
+    .deck { display: block !important; position: static; width: auto; border: 0; background: none; box-shadow: none; backdrop-filter: none; clip-path: none !important; }
+    .deck-body { overflow: visible; padding: 0; }
+    #resume { display: block !important; }
+    .deck .sheet-frame { margin: 0; box-shadow: none; }
+  }</style>

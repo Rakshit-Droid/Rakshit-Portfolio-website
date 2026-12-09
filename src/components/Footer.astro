@@ -5,7 +5,7 @@ import { getProjects, site } from '../data/site';
 
 const projects = (await getProjects()).filter((p) => !p.data.draft).slice(0, 4);
 const columns: { title: string; links: [string, string][] }[] = [
-  { title: 'Pages', links: [['Home', '/'], ['Projects', '/#work'], ['About', '/#about'], ['Résumé', '/resume/'], ['Contact', '/#contact']] },
+  { title: 'Pages', links: [['Home', '/'], ['Projects', '/#work'], ['About', '/#about'], ['Résumé', '/#resume'], ['Contact', '/#contact']] },
   { title: 'Work', links: projects.map((p) => [p.data.title, `/#${p.id}`]) },
   {
     title: 'Elsewhere',
