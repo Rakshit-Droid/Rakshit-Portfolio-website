@@ -33,19 +33,19 @@ const at = (m: number) => `${(m / max) * 100}%`;
 <style>
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .6rem; }
   .k-before { background: #76706f; }
-  .k-now { background: var(--color-accent); }
+  .k-now { background: var(--color-signal); }
   .rows { list-style: none; margin: 0; padding: 0; }
   .row { display: grid; grid-template-columns: 1.6rem 7rem 1fr 8rem; align-items: center; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--color-line); }
-  .pos { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 99px; background: #1e1718; color: var(--color-accent); font-weight: 700; font-size: .85rem; }
-  .row:first-child .pos { background: var(--color-accent); color: #fff; }
+  .pos { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 99px; background: #1e1718; color: var(--color-signal); font-weight: 700; font-size: .85rem; }
+  .row:first-child .pos { background: var(--color-signal); color: #fff; }
   .name { color: var(--color-text); font-weight: 600; }
   .track { position: relative; height: 1.2rem; }
   .track::before { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--color-line); }
-  .link { position: absolute; top: calc(50% - 2px); height: 4px; left: var(--b); width: calc(var(--a) - var(--b)); background: var(--color-accent); border-radius: 2px; }
+  .link { position: absolute; top: calc(50% - 2px); height: 4px; left: var(--b); width: calc(var(--a) - var(--b)); background: var(--color-signal); border-radius: 2px; }
   .link.up { left: var(--a); width: calc(var(--b) - var(--a)); background: #76706f; }
   .dot { position: absolute; top: 50%; width: .9rem; height: .9rem; translate: -50% -50%; border-radius: 99px; box-shadow: 0 0 0 2px #0b0809; }
   .before { left: var(--a); background: #76706f; }
-  .now { left: var(--b); background: var(--color-accent); }
+  .now { left: var(--b); background: var(--color-signal); }
   .saved { color: var(--color-text); font-weight: 700; font-size: .95rem; }
   .saved.worse { color: var(--color-muted); font-weight: 400; }
 

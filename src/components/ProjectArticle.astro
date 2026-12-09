@@ -58,7 +58,7 @@ const number = String((await getProjects()).findIndex((p) => p.id === project.id
   <h2 id={`how-${project.id}`} class="heading">How it works</h2>
   <ol class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
     {data.steps.map((s, i) => (
-      <li class="border-t-2 border-accent pt-4">
+      <li class="border-t-2 border-signal pt-4">
         <strong class="text-lg">{i + 1}. {s.name}</strong>
         <p class="mt-1 text-muted">{s.text}</p>
       </li>

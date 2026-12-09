@@ -1,15 +1,17 @@
 @import 'tailwindcss';
 
-/* Deep red and black, lit like a film still. */
+/* Near-black with dried-blood red, lit like a night scene in a film. */
 @theme {
-  --color-void: #050304;
-  --color-text: #f5eeec;
-  --color-muted: #b5a6a4;
-  /* Fills and lines. White text on it passes contrast. */
-  --color-accent: #c8222d;
-  /* Red for text and thin marks on black. */
-  --color-ember: #ff5a62;
-  --color-line: #2b1d1f;
+  --color-void: #020101;
+  --color-text: #e9e1df;
+  --color-muted: #948683;
+  /* Buttons and the menu: a dark red that white text sits on easily. */
+  --color-accent: #7d0c15;
+  /* Charts and figures: a brighter red, so bars and dots still stand out on black. */
+  --color-signal: #b81d28;
+  /* Red for text and thin marks on black (still passes contrast for small text). */
+  --color-ember: #e0434c;
+  --color-line: #1d1314;
   --font-sans: 'Hanken Grotesk Variable', sans-serif;
 }
 
@@ -25,17 +27,17 @@
   .wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.25rem, 6vw, 6rem); }
   .title { font-size: clamp(2.75rem, 7vw, 6rem); line-height: .95; letter-spacing: -.04em; font-weight: 800; }
   .heading { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.1; letter-spacing: -.025em; font-weight: 700; }
-  .pill { display: inline-block; padding: .7rem 1.25rem; border: 1px solid rgb(255 90 98 / .45); border-radius: 99px; font-weight: 500; cursor: pointer; transition: background-color .2s, border-color .2s, box-shadow .2s; }
-  .pill:hover { background: rgb(200 34 45 / .18); border-color: var(--color-ember); }
-  .pill.solid, .pill:has(:checked) { background: var(--color-accent); border-color: var(--color-accent); color: #fff; font-weight: 700; box-shadow: 0 0 1.6rem rgb(200 34 45 / .35); }
-  .pill.solid:hover { background: #e0303b; border-color: #e0303b; box-shadow: 0 0 2.2rem rgb(224 48 59 / .55); }
+  .pill { display: inline-block; padding: .7rem 1.25rem; border: 1px solid rgb(224 67 76 / .3); border-radius: 99px; font-weight: 500; cursor: pointer; transition: background-color .2s, border-color .2s, box-shadow .2s; }
+  .pill:hover { background: rgb(125 12 21 / .3); border-color: rgb(224 67 76 / .6); }
+  .pill.solid, .pill:has(:checked) { background: linear-gradient(180deg, #8f111b, #5e070e); border-color: rgb(224 67 76 / .35); color: #fff; font-weight: 700; box-shadow: 0 0 1.4rem rgb(125 12 21 / .45); }
+  .pill.solid:hover { background: linear-gradient(180deg, #a8151f, #6e0911); border-color: rgb(224 67 76 / .6); box-shadow: 0 0 2rem rgb(160 18 28 / .55); }
   /* A small chip with two corners cut off and a thin red edge. */
   .tech {
     --cut: .6rem; --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-    position: relative; isolation: isolate; display: block; padding: .4rem 1rem; clip-path: var(--shape); background: linear-gradient(135deg, var(--color-ember), #5a0c12 60%, var(--color-accent));
+    position: relative; isolation: isolate; display: block; padding: .4rem 1rem; clip-path: var(--shape); background: linear-gradient(135deg, #a8151f, #2a0306 60%, #6e0911);
   }
-  .tech::before { content: ''; position: absolute; inset: 1px; z-index: -1; clip-path: var(--shape); background: #0d0809; transition: background .25s; }
-  .tech:hover::before { background: #2a0b0f; }
+  .tech::before { content: ''; position: absolute; inset: 1px; z-index: -1; clip-path: var(--shape); background: #070304; transition: background .25s; }
+  .tech:hover::before { background: #1c0508; }
   a.tech:focus-visible { outline: none; }
   a.tech:focus-visible::before { inset: 3px; }
   a.tech::after { content: ' \2197'; color: var(--color-ember); }
@@ -46,7 +48,7 @@
   /* Headings are lit from above, like titles on a film poster. Bold text is red. */
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     .bigname, .title, .heading, .prose h2, dt.font-semibold, .site-footer h2 {
-      background: linear-gradient(180deg, #fff 20%, #e9d6d3 62%, #b58f8b 100%);
+      background: linear-gradient(180deg, #f2ebe9 15%, #c9b8b5 60%, #7a6360 100%);
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
       padding-bottom: .18em; margin-bottom: -.18em;
     }
@@ -59,7 +61,7 @@
   .site-footer { padding-bottom: var(--glow); --glow: clamp(12rem, 32vh, 20rem); }
   .footer-glow {
     position: absolute; z-index: -1; inset: auto 0 0; height: var(--glow); pointer-events: none; transform-origin: bottom;
-    background: radial-gradient(ellipse 55% 100% at 50% 100%, rgb(200 34 45 / .55), rgb(120 10 20 / .18) 55%, transparent 75%);
+    background: radial-gradient(ellipse 55% 100% at 50% 100%, rgb(125 12 21 / .4), rgb(60 4 9 / .15) 55%, transparent 75%);
   }
   .footer-glow.rises { position: fixed; will-change: transform; }
 
@@ -67,17 +69,17 @@
   .case-head { position: relative; isolation: isolate; padding-top: 1rem; }
   .case-no {
     position: absolute; z-index: -1; right: 0; top: -.15em; font-size: clamp(7rem, 22vw, 18rem); font-weight: 800; line-height: .8; letter-spacing: -.06em;
-    color: transparent; -webkit-text-stroke: 1.5px rgb(200 34 45 / .5); user-select: none;
+    color: transparent; -webkit-text-stroke: 1.5px rgb(184 29 40 / .35); user-select: none;
   }
   .page-head { position: relative; isolation: isolate; }
 
   .prose { max-width: 42rem; }
   .prose h2 { margin: 3rem 0 .75rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
-  .prose p { margin: 1rem 0; color: #e6dcda; }
+  .prose p { margin: 1rem 0; color: #cfc4c2; }
 
   /* Figures inside a case study may use the full width, not just the text column. */
   .fig { margin: 2.25rem 0 2.75rem; width: min(60rem, calc(100vw - 2 * clamp(1.25rem, 6vw, 6rem))); }
-  .fig-panel { border: 1px solid var(--color-line); border-radius: .9rem; background: #0b0809; padding: clamp(1rem, 3vw, 1.75rem); }
+  .fig-panel { border: 1px solid var(--color-line); border-radius: .9rem; background: #070405; padding: clamp(1rem, 3vw, 1.75rem); }
   .fig figcaption { margin-top: .8rem; max-width: 44rem; color: var(--color-muted); font-size: .95rem; }
   .fig-title { font-weight: 600; color: var(--color-text); }
   .fig-note { color: var(--color-muted); font-size: .9rem; }
@@ -90,10 +92,12 @@
   .fig-legend i { display: inline-block; width: .7rem; height: .7rem; margin-right: .45rem; border-radius: 99px; vertical-align: -.02rem; }
 
   /* Film grain and a dark vignette over every page. Panels and print skip it. */
-  .grain { position: fixed; inset: -50%; z-index: 40; pointer-events: none; opacity: .09;
+  .grain { position: fixed; inset: -50%; z-index: 40; pointer-events: none; opacity: .11;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .vignette { position: fixed; inset: 0; z-index: 39; pointer-events: none; background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgb(0 0 0 / .6)); }
+  .vignette { position: fixed; inset: 0; z-index: 39; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgb(0 0 0 / .88)); }
+  /* On phones the text runs close to the edges, so the corners darken less. */
+  @media (max-width: 48rem) { .vignette { background: radial-gradient(ellipse 95% 80% at 50% 45%, transparent 55%, rgb(0 0 0 / .55)); } }
   @media print { .grain, .vignette { display: none; } }
 }
 

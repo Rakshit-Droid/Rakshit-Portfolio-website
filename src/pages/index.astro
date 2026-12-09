@@ -234,19 +234,19 @@ const socials = [
   .stage {
     --pad: clamp(1.25rem, 3.5vw, 3.5rem); --bar: clamp(1rem, 4.2svh, 2.75rem); --t: 1.5s;
     position: relative; height: 100svh; min-height: 34rem; overflow: hidden; isolation: isolate;
-    background: radial-gradient(ellipse 70% 62% at 50% 42%, #1c060a, var(--color-void) 72%);
+    background: radial-gradient(ellipse 55% 55% at 50% 40%, #0e0204, var(--color-void) 70%);
   }
   .no-title .stage { --t: 0s; }
 
   /* Widescreen bars, with a faint red line where the picture starts. */
   .bars::before, .bars::after { content: ''; position: absolute; z-index: 7; left: 0; right: 0; height: var(--bar); background: #000; pointer-events: none; }
-  .bars::before { top: 0; box-shadow: 0 1px 0 rgb(200 34 45 / .28); }
-  .bars::after { bottom: 0; box-shadow: 0 -1px 0 rgb(200 34 45 / .28); }
+  .bars::before { top: 0; box-shadow: 0 1px 0 rgb(184 29 40 / .16); }
+  .bars::after { bottom: 0; box-shadow: 0 -1px 0 rgb(184 29 40 / .16); }
 
   /* The opening title: a name, a red line drawn across, then the picture. */
   .titlecard { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 1.1rem; background: #000; animation: tc-out .6s ease-in 1.5s forwards; }
   .tc-name { margin-right: -.6em; font-size: clamp(.95rem, 1.4vw, 1.2rem); font-weight: 600; letter-spacing: .6em; text-transform: uppercase; animation: fade-in .6s ease-out .1s backwards; }
-  .tc-line { width: min(28rem, 60vw); height: 1px; background: linear-gradient(90deg, transparent, #ff2a36, transparent); box-shadow: 0 0 14px #ff2a36; transform: scaleX(0); animation: tc-line .8s cubic-bezier(.6, 0, .2, 1) .3s forwards; }
+  .tc-line { width: min(28rem, 60vw); height: 1px; background: linear-gradient(90deg, transparent, #b81d28, transparent); box-shadow: 0 0 12px #8f111b; transform: scaleX(0); animation: tc-line .8s cubic-bezier(.6, 0, .2, 1) .3s forwards; }
   .tc-sub { margin-right: -.4em; color: var(--color-muted); font-size: .8rem; letter-spacing: .4em; text-transform: uppercase; animation: fade-in .6s ease-out .7s backwards; }
   .no-title .titlecard, .titlecard.skip { display: none; }
   @keyframes tc-out { to { opacity: 0; visibility: hidden; } }
@@ -256,7 +256,7 @@ const socials = [
 
   .topbar { position: absolute; z-index: 8; inset: calc(var(--bar) + .8rem) var(--pad) auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .brand { font-weight: 700; letter-spacing: -.01em; }
-  .navpill { position: absolute; left: 50%; translate: -50% 0; display: flex; gap: .2rem; padding: .3rem; border: 1px solid rgb(200 34 45 / .22); border-radius: 99px; background: rgb(12 6 7 / .55); backdrop-filter: blur(10px); }
+  .navpill { position: absolute; left: 50%; translate: -50% 0; display: flex; gap: .2rem; padding: .3rem; border: 1px solid rgb(184 29 40 / .18); border-radius: 99px; background: rgb(6 2 3 / .7); backdrop-filter: blur(10px); }
   .navpill a { padding: .45rem 1.05rem; border-radius: 99px; color: var(--color-muted); font-size: .95rem; transition: color .2s, background-color .2s; }
   .navpill a:hover { color: var(--color-text); background: rgb(200 34 45 / .1); }
   .navpill a.on { background: var(--color-accent); color: #fff; font-weight: 600; }
@@ -265,28 +265,28 @@ const socials = [
   /* Back to front: glow, name, me, the name's outline. */
   .hero { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .layer { position: absolute; inset: 0; will-change: transform; }
-  .glow { background: radial-gradient(ellipse 24% 32% at 50% 44%, rgb(200 34 45 / .5), transparent 70%), radial-gradient(ellipse 60% 40% at 50% 100%, rgb(110 8 18 / .45), transparent 70%); }
+  .glow { background: radial-gradient(ellipse 22% 30% at 50% 44%, rgb(140 14 24 / .42), transparent 70%), radial-gradient(ellipse 55% 35% at 50% 100%, rgb(70 4 10 / .35), transparent 70%); }
   .bigname, .bigname-edge {
     position: absolute; inset: calc(var(--bar) + 10svh) 0 auto; text-align: center; white-space: nowrap; text-transform: uppercase;
     font-size: min(12.4vw, 23svh); font-weight: 800; line-height: .8; letter-spacing: -.045em;
   }
   /* The name behind me is lit red from above and falls into shadow. */
-  .stage .bigname { background: linear-gradient(180deg, #ff5a62 0%, #c8222d 45%, #5c0710 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .bigname-edge { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / .22); }
+  .stage .bigname { background: linear-gradient(180deg, #c42630 0%, #7d0c15 45%, #1c0204 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .bigname-edge { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / .12); }
   .me { display: flex; align-items: flex-end; justify-content: center; }
   .me-box {
     position: relative; height: min(90svh, 118vw); aspect-ratio: 1122 / 1402;
     mask-image: linear-gradient(to right, transparent, #000 22%, #000 84%, transparent), linear-gradient(to top, transparent, #000 18%);
     mask-composite: intersect;
   }
-  .me-box img { position: relative; width: 100%; height: 100%; filter: contrast(1.1) saturate(.75) brightness(.92); }
+  .me-box img { position: relative; width: 100%; height: 100%; filter: contrast(1.18) saturate(.6) brightness(.74); }
   /* Red light spilling round me from behind. */
-  .rim { position: absolute; inset: 0; background: #ff2a36; mask: var(--cut) 0 0 / 100% 100% no-repeat; transform: translate(-.6%, -.8%) scale(1.02); filter: blur(16px); opacity: .8; }
+  .rim { position: absolute; inset: 0; background: #b0141f; mask: var(--cut) 0 0 / 100% 100% no-repeat; transform: translate(-.6%, -.8%) scale(1.02); filter: blur(18px); opacity: .6; }
   /* A thin red edge on the side of my face and hair: my shape, less my shape moved a little. */
   .edge-light {
-    position: absolute; inset: 0; background: linear-gradient(115deg, #ff3a44, #ff3a44 40%, rgb(255 58 68 / .35) 75%);
+    position: absolute; inset: 0; background: linear-gradient(115deg, #d42a34, #c42630 40%, rgb(196 38 48 / .2) 75%);
     mask-image: var(--cut), var(--cut); mask-size: 100% 100%; mask-repeat: no-repeat; mask-position: 0 0, .5rem .35rem; mask-composite: subtract;
-    filter: blur(1.5px); opacity: .9;
+    filter: blur(1.5px); opacity: .72;
   }
 
   .intro { position: absolute; z-index: 4; left: var(--pad); bottom: calc(var(--bar) + 10svh); width: min(25rem, 28vw); }
@@ -312,11 +312,11 @@ const socials = [
   .slide-title { margin-top: .35rem; font-size: clamp(1.5rem, 2.2vw, 2.1rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
   .big { margin-top: .9rem; display: flex; flex-direction: column; align-items: flex-end; }
   .big strong { font-size: clamp(2.2rem, min(4.4vw, 7svh), 3.9rem); font-weight: 800; line-height: .95; letter-spacing: -.035em; }
-  .big s { margin-top: .1rem; color: var(--color-muted); font-size: clamp(1.3rem, 2.1vw, 1.9rem); font-weight: 600; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; }
+  .big s { margin-top: .1rem; color: var(--color-muted); font-size: clamp(1.3rem, 2.1vw, 1.9rem); font-weight: 600; text-decoration-color: var(--color-signal); text-decoration-thickness: 2px; }
   .what { margin-top: .5rem; display: block; max-width: 26ch; color: var(--color-muted); font-size: .95rem; line-height: 1.4; }
   .dots { display: flex; justify-content: flex-end; gap: .45rem; margin-top: 1.1rem; }
   .dots button { width: .55rem; height: .55rem; border-radius: 99px; background: rgb(200 34 45 / .28); cursor: pointer; transition: width .3s, background-color .3s; }
-  .dots button[aria-current] { width: 1.6rem; background: var(--color-accent); }
+  .dots button[aria-current] { width: 1.6rem; background: var(--color-signal); }
 
   .bottombar { position: absolute; z-index: 8; inset: auto var(--pad) calc(var(--bar) + .8rem); display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1rem; }
   .socials { display: flex; gap: .5rem; }
@@ -326,7 +326,7 @@ const socials = [
   .peek.on { visibility: visible; opacity: 1; transition: opacity .35s; }
   .peek-words { display: flex; flex-direction: column; font-weight: 600; line-height: 1.2; }
   .peek-label { color: var(--color-muted); font-size: .8rem; font-weight: 400; }
-  .peek-go { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 99px; background: var(--color-accent); color: #fff; box-shadow: 0 0 1.2rem rgb(200 34 45 / .45); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+  .peek-go { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 99px; background: var(--color-accent); color: #fff; box-shadow: 0 0 1rem rgb(125 12 21 / .5); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
   .peek-go svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .peek:hover .peek-go { transform: translateX(.25rem); }
 
@@ -355,7 +355,7 @@ const socials = [
     .w { display: block; }
     .me-box { height: 84%; }
     .edge-light { mask-position: 0 0, .22rem .16rem; }
-    .rim { filter: blur(10px); opacity: .7; }
+    .rim { filter: blur(10px); opacity: .5; }
     .intro, .work, .bottombar { position: static; width: auto; translate: none; margin-inline: var(--pad); }
     .intro { margin-top: -3rem; position: relative; }
     .work { margin-top: 3.5rem; text-align: left; }
@@ -373,7 +373,7 @@ const socials = [
   dialog.panel {
     --pad: clamp(1.25rem, 3.5vw, 3.5rem);
     position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
-    background: radial-gradient(ellipse 60% 45% at 85% 0%, rgb(120 10 20 / .3), transparent 70%), var(--color-void);
+    background: radial-gradient(ellipse 60% 45% at 85% 0%, rgb(70 4 10 / .3), transparent 70%), var(--color-void);
     color: var(--color-text); overflow-y: auto; overscroll-behavior: contain;
   }
   dialog.panel:target:not([open]) { display: block; }

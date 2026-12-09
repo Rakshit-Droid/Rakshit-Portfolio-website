@@ -51,22 +51,22 @@ const slots = Array.from({ length: 10 }, (_, i) => i);
   .row { padding: 1rem 0; border-top: 1px solid var(--color-line); }
   .name { display: flex; flex-direction: column; gap: .15rem; line-height: 1.3; }
   .tiles { display: grid; grid-template-columns: repeat(10, .8rem); gap: .22rem; }
-  .tile { display: block; aspect-ratio: 1; border-radius: .2rem; background: var(--color-accent); }
+  .tile { display: block; aspect-ratio: 1; border-radius: .2rem; background: var(--color-signal); }
   .tile.out { background: #221a1b; }
   .arrow { color: var(--color-muted); text-align: center; font-size: 1.2rem; }
   .result { display: flex; flex-direction: column; gap: .45rem; }
   .slots { display: grid; grid-template-columns: repeat(10, 1.15rem); gap: .25rem; }
   .slot { display: block; height: 1.6rem; border-radius: .25rem; border: 1px dashed #5a5352; }
-  .slot.full { border: 0; background: var(--color-accent); }
+  .slot.full { border: 0; background: var(--color-signal); }
   .count { font-size: .95rem; line-height: 1.35; }
   .big { font-weight: 700; color: var(--color-text); }
 
   /* The story plays out row by row: candidates appear, the filter drops the others, the results fill. */
-  .loss.wait:not(.play) .tile.out { background: var(--color-accent); }
+  .loss.wait:not(.play) .tile.out { background: var(--color-signal); }
   .loss.wait:not(.play) .slot.full { opacity: 0; }
   .loss.play .tile.out { animation: drop .5s ease-out backwards; animation-delay: calc(var(--row) * .9s + .35s + var(--i) * 12ms); }
   .loss.play .slot.full { animation: fill .35s ease-out backwards; animation-delay: calc(var(--row) * .9s + 1s + var(--i) * 50ms); }
-  @keyframes drop { from { background: var(--color-accent); } }
+  @keyframes drop { from { background: var(--color-signal); } }
   @keyframes fill { from { opacity: 0; transform: translateY(.3rem); } }
 
   @media (max-width: 40rem) {
