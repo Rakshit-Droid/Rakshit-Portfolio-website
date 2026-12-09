@@ -52,10 +52,7 @@ const skills: [string, string][] = [
       <div class="layer" data-depth="8"><h1 class="bigname">Rakshit Raj</h1></div>
       <div class="layer me" data-depth="16">
         <img src={cutout.src} width={cutout.width} height={cutout.height} alt="Rakshit Raj, in a black roll-neck, looking at the camera" fetchpriority="high" decoding="async">
-      </div>
-      <!-- The same name again, as a thin outline in front of me, so the letters behind my head can still be read. -->
-      <div class="layer" data-depth="8" aria-hidden="true"><p class="bigname bigname-edge">Rakshit Raj</p></div>
-    </div>
+      </div>    </div>
 
     <section class="intro" aria-label="Introduction">
       <!-- One role at a time, then all of them as one. -->
@@ -333,16 +330,15 @@ const skills: [string, string][] = [
   .layer { position: absolute; inset: 0; will-change: transform; }
   .glow { background: radial-gradient(ellipse 30% 42% at 50% 40%, rgb(214 98 38 / .55), rgb(120 50 20 / .18) 55%, transparent 75%), radial-gradient(ellipse 60% 30% at 50% 100%, rgb(90 40 14 / .35), transparent 70%); }
   .bigname {
-    position: absolute; inset: calc(18svh + 1rem) 0 auto; text-align: center; white-space: nowrap; text-transform: uppercase;
+    position: absolute; inset: calc(10svh + 1rem) 0 auto; text-align: center; white-space: nowrap; text-transform: uppercase;
     font-family: 'Oswald Variable', sans-serif; font-size: min(17.2vw, 36svh); font-weight: 700; line-height: .9; letter-spacing: -.01em;
     background: linear-gradient(180deg, #cdb6a8 0%, #9a7f72 45%, #5a4038 78%, rgb(40 24 18 / .4) 100%);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
-  /* A thin warm outline of the name in front of me, so H and I behind my head still read. */
-  .bigname-edge { background: none; -webkit-text-fill-color: transparent; -webkit-text-stroke: 2px rgb(255 214 190 / .45); filter: drop-shadow(0 0 6px rgb(255 122 51 / .25)); }
   .me { display: flex; align-items: flex-end; justify-content: center; }
   .me img {
-    height: min(90svh, 130vw); width: auto; filter: sepia(.18) saturate(.95) contrast(1.06) brightness(.9);
+    /* Short enough that my hair starts low on the letters, so every letter of my name can be read. */
+    height: min(76svh, 130vw); width: auto; filter: sepia(.18) saturate(.95) contrast(1.06) brightness(.9);
     mask-image: linear-gradient(to top, transparent, #000 16%);
   }
 
@@ -414,8 +410,8 @@ const skills: [string, string][] = [
     .navpill { min-width: 0; }
     .hero { position: relative; height: min(76svh, 36rem); overflow: hidden; }
     .layer { will-change: auto; }
-    .bigname { inset: 12% 0 auto; font-size: 17.5vw; }
-    .me img { height: 100%; }
+    .bigname { inset: 15% 0 auto; font-size: 17.5vw; }
+    .me img { height: 84%; }
     .intro, .cta, .chips { position: relative; inset: auto; width: auto; }
     .intro { margin: 1.5rem var(--pad) 0; }
     .cta { margin: 1.6rem var(--pad) 0; align-items: flex-start; }
