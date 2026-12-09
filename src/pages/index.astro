@@ -137,28 +137,53 @@ const socials = [
     addEventListener('keydown', skip, { once: true });
   }
 
-  // ---- Roles: each slides up into place, then out the top for the next. "All in one" stays a little longer. ----
-  const roleEls = [...document.querySelectorAll<HTMLElement>('[data-roles] > span')];
-  if (roleEls.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // ---- Roles: each slides up into place, then out the top. Before "All in one" they spin like a slot reel,
+  // slow down, and land on it as an outline that a lime sweep fills in. ----
+  const roleBox = document.querySelector<HTMLElement>('[data-roles]');
+  const eyebrow = roleBox?.closest<HTMLElement>('.eyebrow');
+  const roleEls = [...(roleBox?.children ?? [])] as HTMLElement[];
+  if (roleBox && eyebrow && roleEls.length > 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const all = roleEls.length - 1;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     let r = 0;
-    const step = () => {
+    function show(i: number) {
       const prev = roleEls[r];
+      if (i === r) return;
       prev.classList.remove('on');
       prev.classList.add('out');
-      r = (r + 1) % roleEls.length;
-      const next = roleEls[r];
+      const next = roleEls[i];
       next.classList.remove('out');
       // Start the next one below without animating, then slide it up.
       next.style.transition = 'none';
       next.getBoundingClientRect();
       next.style.transition = '';
       next.classList.add('on');
-      setTimeout(() => prev.classList.remove('out'), 600);
-      setTimeout(step, r === roleEls.length - 1 ? 3600 : 2200);
-    };
-    setTimeout(step, 3200);
+      r = i;
+      setTimeout(() => { if (r !== roleEls.indexOf(prev)) prev.classList.remove('out'); }, 600);
+    }
+    (async () => {
+      await wait(3200);
+      for (;;) {
+        // The ordinary roles, one at a time.
+        for (let i = 1; i < all; i++) { show(i); await wait(2200); }
+        // The reel: fast, then slower and slower.
+        roleBox.classList.add('spin');
+        const beats = [60, 60, 65, 70, 80, 90, 105, 125, 150, 185, 230];
+        for (let k = 0; k < beats.length; k++) { show((r + 1) % all); await wait(beats[k]); }
+        roleBox.classList.remove('spin');
+        // The landing: an outline first, then the lime sweep fills it and the lines either side shoot out.
+        show(all);
+        await wait(450);
+        roleEls[all].classList.add('fill');
+        eyebrow.classList.add('landed');
+        await wait(3800);
+        eyebrow.classList.remove('landed');
+        show(0);
+        roleEls[all].classList.remove('fill');
+        await wait(2200);
+      }
+    })();
   }
-
   // ---- The floating section: #about, #work, #resume, #contact and #<project> open it inside the hero. ----
   const stage = document.querySelector<HTMLElement>('[data-stage]')!;
   const deck = document.querySelector<HTMLElement>('[data-deck]')!;
@@ -320,13 +345,25 @@ const socials = [
   /* ---- My name and line ---- */
   .intro { position: absolute; z-index: 4; left: var(--pad); top: 50%; translate: 0 -46%; width: min(40rem, 44vw); }
   .eyebrow { display: flex; align-items: center; gap: 1.6rem; color: #c9c9c4; font-size: clamp(.85rem, 1.15vw, 1.15rem); font-weight: 500; letter-spacing: .42em; text-transform: uppercase; }
-  .eyebrow::before, .eyebrow::after { content: ''; width: 4rem; height: 1px; background: #8a8a85; }
+  .eyebrow::before, .eyebrow::after { content: ''; width: 4rem; height: 1px; background: #8a8a85; transition: width .6s cubic-bezier(.2, .8, .2, 1), background-color .4s, box-shadow .4s; }
+  .eyebrow::before { transform-origin: right; }
+  .eyebrow.landed::before, .eyebrow.landed::after { width: 6.5rem; background: var(--color-accent); box-shadow: 0 0 .7rem var(--color-accent); }
   /* All the roles share one spot, so the lines either side never jump. */
   .roles { display: grid; overflow: hidden; padding-block: .15em; }
   .roles span { grid-area: 1 / 1; margin-right: -.42em; text-align: center; white-space: nowrap; opacity: 0; transform: translateY(110%); transition: transform .55s cubic-bezier(.7, 0, .25, 1), opacity .4s; }
   .roles span.on { opacity: 1; transform: none; }
   .roles span.out { opacity: 0; transform: translateY(-110%); }
-  .roles span.all { color: var(--color-accent); font-weight: 700; }
+  /* The reel: quick moves with a little motion blur. */
+  .roles.spin span { transition-duration: .1s, .08s; filter: blur(.6px); }
+  /* "All in one" lands as a lime outline, then a sweep fills it from the left. */
+  .roles span.all {
+    color: transparent; font-weight: 800; -webkit-text-stroke: 1px var(--color-accent);
+    background: linear-gradient(90deg, var(--color-accent) 0 50%, transparent 50%) 100% 0 / 200% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text;
+  }
+  .roles span.all.fill { animation: role-fill .75s cubic-bezier(.7, 0, .25, 1) forwards, role-pop .5s cubic-bezier(.2, .8, .2, 1) .55s; }
+  @keyframes role-fill { to { background-position: 0 0; filter: drop-shadow(0 0 .45rem rgb(158 232 44 / .55)); } }
+  @keyframes role-pop { 40% { scale: 1.08; } }
   .hname { margin-top: 1rem; font-size: min(8.2vw, 15.5svh); font-weight: 900; font-style: italic; line-height: .84; letter-spacing: -.04em; }
   .hname span { display: block; }
   .hname .first { background: linear-gradient(180deg, #fff 30%, #c9c9c4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-right: .08em; }
