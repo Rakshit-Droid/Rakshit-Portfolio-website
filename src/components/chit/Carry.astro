@@ -29,14 +29,14 @@ const at = (v: number) => `${(v / max) * 100}%`;
 
 <style>
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .6rem; }
-  .k-due { background: #232323; }
+  .k-due { background: #2a1f1a; }
   .k-paid { background: var(--color-signal); }
   .row { display: grid; grid-template-columns: 5.5rem 1fr 10rem; gap: 1rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--color-line); }
   .name { color: var(--color-text); font-weight: 600; }
   .bars { display: flex; flex-direction: column; gap: 3px; }
   .due, .paid { display: flex; align-items: center; height: 1.25rem; padding-left: .5rem; border-radius: 0 4px 4px 0; font-size: .78rem; transform-origin: left; }
-  .due { background: #232323; color: var(--color-text); }
-  .paid { background: var(--color-signal); color: #0a0a0a; }
+  .due { background: #2a1f1a; color: var(--color-text); }
+  .paid { background: var(--color-signal); color: #0d0907; }
   .mnote { color: var(--color-muted); font-size: .9rem; }
 
   .carry.wait:not(.play) .paid { transform: scaleX(0); }

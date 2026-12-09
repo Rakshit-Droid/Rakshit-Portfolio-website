@@ -33,9 +33,9 @@ const rows = [
   .name .fig-note { font-weight: 400; }
   .track { position: relative; height: 3.4rem; }
   .call, .hold { position: absolute; top: .3rem; height: 1.9rem; display: flex; align-items: center; padding: 0 .6rem; border-radius: 4px; font-size: .8rem; white-space: nowrap; overflow: hidden; }
-  .call { background: #1f1f1f; color: var(--color-muted); }
-  .hold { z-index: 1; background: var(--color-signal); color: #0a0a0a; font-weight: 600; }
-  .hold.lost { top: 2.3rem; height: .9rem; padding: 0; background: repeating-linear-gradient(135deg, #4a6b1c 0 4px, transparent 4px 8px); font-size: 0; overflow: visible; }
+  .call { background: #241a16; color: var(--color-muted); }
+  .hold { z-index: 1; background: var(--color-signal); color: #0d0907; font-weight: 600; }
+  .hold.lost { top: 2.3rem; height: .9rem; padding: 0; background: repeating-linear-gradient(135deg, #7a3a1c 0 4px, transparent 4px 8px); font-size: 0; overflow: visible; }
   .hold.lost::after { content: 'the 5 s wait ran out during the call'; position: absolute; left: calc(100% + .4rem); top: -.2rem; color: var(--color-muted); font-size: .75rem; font-weight: 400; }
   .retry { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-text); }
   .retry::after { content: 'retry'; position: absolute; left: .4rem; top: .45rem; color: var(--color-text); font-size: .8rem; font-weight: 600; }

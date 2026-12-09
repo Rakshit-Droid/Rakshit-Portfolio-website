@@ -26,15 +26,15 @@ const { title, steps, caption, note } = Astro.props;
 
 <style>
   .steps { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.6rem; }
-  .step { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1rem; border: 1px solid var(--color-line); border-radius: .7rem; background: #0d0d0d; }
+  .step { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1rem; border: 1px solid var(--color-line); border-radius: .7rem; background: #100b09; }
   .step:not(:last-child)::after { content: '→'; position: absolute; right: -1.35rem; top: 1.35rem; color: var(--color-muted); }
-  .step.key { border-color: transparent; background: linear-gradient(#0d0d0d, #0d0d0d) padding-box, linear-gradient(135deg, var(--color-ember), #2f4a10 55%, var(--color-signal)) border-box; border: 1.5px solid transparent; }
-  .icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; background: #1b1b1b; color: var(--color-signal); font-weight: 700; font-size: .95rem; }
-  .key .icon { background: var(--color-signal); color: #0a0a0a; }
+  .step.key { border-color: transparent; background: linear-gradient(#100b09, #100b09) padding-box, linear-gradient(135deg, var(--color-ember), #4a2410 55%, var(--color-signal)) border-box; border: 1.5px solid transparent; }
+  .icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; background: #201713; color: var(--color-signal); font-weight: 700; font-size: .95rem; }
+  .key .icon { background: var(--color-signal); color: #0d0907; }
   .name { font-weight: 700; color: var(--color-text); line-height: 1.25; }
   .text { color: var(--color-muted); font-size: .9rem; line-height: 1.45; }
-  .tag { position: absolute; top: -.7rem; right: .7rem; padding: .05rem .55rem; border-radius: 99px; background: #1b1b1b; color: var(--color-signal); font-size: .75rem; }
-  .key .tag { background: var(--color-signal); color: #0a0a0a; font-weight: 600; }
+  .tag { position: absolute; top: -.7rem; right: .7rem; padding: .05rem .55rem; border-radius: 99px; background: #201713; color: var(--color-signal); font-size: .75rem; }
+  .key .tag { background: var(--color-signal); color: #0d0907; font-weight: 600; }
 
   .flow.wait:not(.play) .step { opacity: .25; }
   .flow.play .step { animation: lit .5s ease-out backwards; animation-delay: calc(.15s + var(--i) * .35s); }
