@@ -69,13 +69,14 @@ const skills: [string, string][] = [
       <a class="seework" href="#work">See {n} projects <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
     </div>
 
-    <!-- What I work on, sliding slowly sideways. The second copy makes the loop seamless and is hidden from screen readers. -->
+    <!-- What I work on, sliding slowly sideways. Each row holds the set three times so it is always wider than the screen,
+         and the second row follows right behind the first, so the loop never shows a gap. Screen readers hear the set once. -->
     <div class="chips" aria-label="What I work on">
       {[0, 1].map((copy) => (
         <ul class="chip-row" aria-hidden={copy === 1 ? 'true' : undefined}>
-          {skills.map(([label, icon]) => (
-            <li class="chip"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={icon} /></svg>{label}</li>
-          ))}
+          {[0, 1, 2].map((rep) => skills.map(([label, icon]) => (
+            <li class="chip" aria-hidden={rep > 0 ? 'true' : undefined}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={icon} /></svg>{label}</li>
+          )))}
         </ul>
       ))}
     </div>
@@ -401,7 +402,7 @@ const skills: [string, string][] = [
   .chip { display: flex; align-items: center; gap: .65rem; padding: .85rem 1.35rem; border: 1px solid rgb(255 255 255 / .07); border-radius: .9rem; background: rgb(28 18 13 / .7); backdrop-filter: blur(8px); color: #e2d6ce; font-size: 1.05rem; white-space: nowrap; }
   .chip svg { color: var(--color-accent); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   @media (prefers-reduced-motion: no-preference) {
-    .chip-row { animation: chips 38s linear infinite; }
+    .chip-row { animation: chips 114s linear infinite; }
     .chips:hover .chip-row { animation-play-state: paused; }
   }
   @keyframes chips { to { transform: translateX(-100%); } }
