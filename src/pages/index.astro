@@ -7,6 +7,7 @@ import AboutBody from '../components/AboutBody.astro';
 import ContactBody from '../components/ContactBody.astro';
 import ProjectArticle from '../components/ProjectArticle.astro';
 import ResumeSheet from '../components/ResumeSheet.astro';
+import ResumeBoard from '../components/ResumeBoard.astro';
 import { getProjects, site } from '../data/site';
 import Base from '../layouts/Base.astro';
 
@@ -116,8 +117,13 @@ const skills: [string, string][] = [
           <header class="case-head no-print">
             <p class="text-sm uppercase tracking-[.2em] text-ember">One page</p>
             <h1 class="title mt-3">Résumé</h1>
-            <p class="mt-6 flex flex-wrap gap-3"><button class="pill solid" type="button" data-print>Save as PDF</button></p>
+            <p class="mt-6 flex flex-wrap gap-3">
+              <button class="pill solid" type="button" data-print>Save as PDF</button>
+              <button class="pill" type="button" data-paper aria-pressed="false">See it on paper</button>
+            </p>
           </header>
+          <div class="board-frame mt-10 no-print"><ResumeBoard /></div>
+          <!-- The plain paper version: shown when asked for, and always the one that prints. -->
           <div class="sheet-frame mt-10"><ResumeSheet /></div>
         </section>
         <section class="view" id="contact" data-view="contact" aria-label="Contact"><ContactBody /></section>
@@ -271,6 +277,19 @@ const skills: [string, string][] = [
   navLinks[0]?.addEventListener('click', (e) => { if (current) { e.preventDefault(); close(); } });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) close(); });
   deck.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => print()));
+  // Switch between the board and the plain paper version, with the same orange sweep as the tabs.
+  const paperBtn = deck.querySelector<HTMLButtonElement>('[data-paper]');
+  paperBtn?.addEventListener('click', () => {
+    const r = views.get('resume')!;
+    const on = !r.classList.contains('paper');
+    sweep(on ? 1 : -1);
+    window.setTimeout(() => {
+      r.classList.toggle('paper', on);
+      paperBtn.setAttribute('aria-pressed', String(on));
+      paperBtn.textContent = on ? 'Back to the board' : 'See it on paper';
+      dispatchEvent(new Event('resize'));
+    }, calm.matches ? 0 : 290);
+  });
   sync();
   // ---- Depth: the layers drift by different amounts with the pointer, the nearest the most. ----
   const layers = [...stage.querySelectorAll<HTMLElement>('[data-depth]')].map((el) => ({ el, d: Number(el.dataset.depth) }));
@@ -471,6 +490,8 @@ const skills: [string, string][] = [
   .deck .case-no { font-size: clamp(5rem, 11vw, 10rem); }
   .deck .fig { width: 100%; }
   .deck .sheet-frame { box-shadow: 0 1.5rem 4rem -1rem rgb(255 122 51 / .3); }
+  /* On screen the résumé is the board; the paper version shows only when asked for. */
+  #resume:not(.paper) .sheet-frame, #resume.paper .board-frame { display: none; }
 
   /* While it is open, the hero steps back into the dark and the section floats in front. */
   .hero, .intro, .cta, .chips { transition: opacity .5s, scale .7s cubic-bezier(.7, 0, .25, 1), filter .7s; }
@@ -497,5 +518,6 @@ const skills: [string, string][] = [
     .deck { display: block !important; position: static; width: auto; border: 0; background: none; box-shadow: none; backdrop-filter: none; clip-path: none !important; }
     .deck-body { overflow: visible; padding: 0; }
     #resume { display: block !important; }
+    #resume .sheet-frame { display: block !important; }
     .deck .sheet-frame { margin: 0; box-shadow: none; }
   }</style>
