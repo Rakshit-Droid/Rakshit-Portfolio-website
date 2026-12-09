@@ -12,6 +12,8 @@ import Base from '../layouts/Base.astro';
 const projects = await getProjects();
 const n = projects.length;
 const two = (i: number) => String(i).padStart(2, '0');
+// Each one is backed by a project on the site; the last brings them together.
+const roles = ['Software developer', 'Full-stack builder', 'AI integrations', 'Data tools', 'App developer', 'Problem solver', 'All in one'];
 const tabs = [['about', 'About'], ['work', 'Projects'], ['resume', 'Résumé'], ['contact', 'Contact']] as const;
 const nav: [string, string][] = [['/', 'Home'], ...tabs.map(([k, l]): [string, string] => ['#' + k, l])];
 const socials = [
@@ -47,7 +49,11 @@ const socials = [
     </div>
 
     <section class="intro" aria-label="Introduction">
-      <p class="eyebrow"><span>Software developer</span></p>
+      <!-- One role at a time, then all of them as one. -->
+      <p class="eyebrow">
+        <span class="sr-only">{roles.join(', ')}</span>
+        <span class="roles" aria-hidden="true" data-roles>{roles.map((r, i) => <span class:list={{ on: i === 0, all: i === roles.length - 1 }}>{r}</span>)}</span>
+      </p>
       <h1 class="hname"><span class="first">Rakshit</span> <span class="last">Raj<i class="swoosh" aria-hidden="true"></i></span></h1>
       <p class="lead">Building scalable solutions,<br> one <em>idea</em> at a time.</p>
       <p class="actions">
@@ -129,6 +135,28 @@ const socials = [
   if (card && !document.documentElement.classList.contains('no-title')) {
     card.addEventListener('pointerdown', skip, { once: true });
     addEventListener('keydown', skip, { once: true });
+  }
+
+  // ---- Roles: each slides up into place, then out the top for the next. "All in one" stays a little longer. ----
+  const roleEls = [...document.querySelectorAll<HTMLElement>('[data-roles] > span')];
+  if (roleEls.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let r = 0;
+    const step = () => {
+      const prev = roleEls[r];
+      prev.classList.remove('on');
+      prev.classList.add('out');
+      r = (r + 1) % roleEls.length;
+      const next = roleEls[r];
+      next.classList.remove('out');
+      // Start the next one below without animating, then slide it up.
+      next.style.transition = 'none';
+      next.getBoundingClientRect();
+      next.style.transition = '';
+      next.classList.add('on');
+      setTimeout(() => prev.classList.remove('out'), 600);
+      setTimeout(step, r === roleEls.length - 1 ? 3600 : 2200);
+    };
+    setTimeout(step, 3200);
   }
 
   // ---- The floating section: #about, #work, #resume, #contact and #<project> open it inside the hero. ----
@@ -293,7 +321,12 @@ const socials = [
   .intro { position: absolute; z-index: 4; left: var(--pad); top: 50%; translate: 0 -46%; width: min(40rem, 44vw); }
   .eyebrow { display: flex; align-items: center; gap: 1.6rem; color: #c9c9c4; font-size: clamp(.85rem, 1.15vw, 1.15rem); font-weight: 500; letter-spacing: .42em; text-transform: uppercase; }
   .eyebrow::before, .eyebrow::after { content: ''; width: 4rem; height: 1px; background: #8a8a85; }
-  .eyebrow span { margin-right: -.42em; }
+  /* All the roles share one spot, so the lines either side never jump. */
+  .roles { display: grid; overflow: hidden; padding-block: .15em; }
+  .roles span { grid-area: 1 / 1; margin-right: -.42em; text-align: center; white-space: nowrap; opacity: 0; transform: translateY(110%); transition: transform .55s cubic-bezier(.7, 0, .25, 1), opacity .4s; }
+  .roles span.on { opacity: 1; transform: none; }
+  .roles span.out { opacity: 0; transform: translateY(-110%); }
+  .roles span.all { color: var(--color-accent); font-weight: 700; }
   .hname { margin-top: 1rem; font-size: min(8.2vw, 15.5svh); font-weight: 900; font-style: italic; line-height: .84; letter-spacing: -.04em; }
   .hname span { display: block; }
   .hname .first { background: linear-gradient(180deg, #fff 30%, #c9c9c4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-right: .08em; }
