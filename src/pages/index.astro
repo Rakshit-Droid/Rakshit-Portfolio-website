@@ -42,6 +42,7 @@ const skills: [string, string][] = [
     <header class="topbar">
       <a class="brand" href="/" aria-label={`${site.name}, home`}>RAKSHIT <em>RAJ</em></a>
       <nav class="navpill" aria-label="Main">
+        <span class="glide" aria-hidden="true"></span>
         {nav.map(([href, label], i) => <a href={href} class:list={{ on: i === 0 }} aria-current={i === 0 ? 'page' : undefined}>{label}</a>)}
       </nav>
       <a class="talk" href="#contact">Get in Touch</a>
@@ -261,7 +262,45 @@ const skills: [string, string][] = [
       a.classList.toggle('on', on);
       on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
     });
+    glideTo(navLinks.find((a) => a.classList.contains('on')));
   }
+  // The menu highlight slides to whatever you point at, then back to the current item.
+  const pill = document.querySelector<HTMLElement>('.navpill');
+  const glide = pill?.querySelector<HTMLElement>('.glide');
+  function glideTo(a?: HTMLElement) {
+    if (!glide || !a) return;
+    glide.style.setProperty('--gx', `${a.offsetLeft}px`);
+    glide.style.setProperty('--gw', `${a.offsetWidth}px`);
+  }
+  navLinks.forEach((a) => {
+    a.addEventListener('pointerenter', () => glideTo(a));
+    a.addEventListener('focus', () => glideTo(a));
+  });
+  pill?.addEventListener('pointerleave', () => glideTo(navLinks.find((a) => a.classList.contains('on'))));
+  addEventListener('resize', () => glideTo(navLinks.find((a) => a.classList.contains('on'))));
+  document.fonts?.ready.then(() => { glideTo(navLinks.find((a) => a.classList.contains('on'))); requestAnimationFrame(() => pill?.classList.add('ready')); });
+  // On phones the page scrolls: the pinned bar gets an edge once you leave the top, and its line fills as you go down.
+  const topbar = document.querySelector<HTMLElement>('.topbar');
+  // Keep matching space at the top of the page for the fixed bar, and know how far up it slides to leave only the menu.
+  const sizeBar = () => {
+    if (!topbar || !pill) return;
+    stage.style.setProperty('--bar-h', `${topbar.offsetHeight}px`);
+    topbar.style.setProperty('--row-h', `${Math.max(0, pill.offsetTop - 8)}px`);
+  };
+  sizeBar();
+  addEventListener('resize', sizeBar);
+  document.fonts?.ready.then(sizeBar);
+  let barQueued = false;
+  addEventListener('scroll', () => {
+    if (barQueued || !topbar) return;
+    barQueued = true;
+    requestAnimationFrame(() => {
+      barQueued = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      topbar.classList.toggle('stuck', scrollY > 8);
+      topbar.style.setProperty('--sp', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    });
+  }, { passive: true });
   // Each step inside the section is one history entry, numbered from where it opened, so × and Esc can go all the way back out.
   let depth = 0;
   function close() {
@@ -339,9 +378,16 @@ const skills: [string, string][] = [
   .brand { font-size: 1.35rem; font-weight: 600; letter-spacing: .04em; }
   .brand em { font-weight: 300; }
   .navpill { position: absolute; left: 50%; translate: -50% 0; display: flex; gap: .15rem; padding: .3rem; border: 1px solid rgb(255 255 255 / .06); border-radius: .8rem; background: rgb(30 20 15 / .55); backdrop-filter: blur(10px); }
-  .navpill a { padding: .5rem 1.1rem; border-radius: .55rem; color: #cbbdb4; font-size: .95rem; transition: color .2s, background-color .2s; }
+  .navpill a { position: relative; z-index: 1; padding: .5rem 1.1rem; border-radius: .55rem; color: #cbbdb4; font-size: .95rem; transition: color .2s; }
   .navpill a:hover { color: #fff; }
-  .navpill a.on { color: #fff; font-weight: 600; background: rgb(255 255 255 / .07); }
+  .navpill a.on { color: #fff; font-weight: 600; }
+  /* One highlight that glides to the item you point at, and back to the current one, with an orange line under it. */
+  .glide { position: absolute; top: .3rem; bottom: .3rem; left: 0; width: 0; border-radius: .55rem; background: rgb(255 255 255 / .07); pointer-events: none;
+    transform: translateX(var(--gx, 0)); width: var(--gw, 0); transition: transform .45s cubic-bezier(.2, .8, .2, 1), width .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+  .glide::after { content: ''; position: absolute; left: 50%; bottom: -.3rem; width: 1.4rem; height: 2px; translate: -50% 0; border-radius: 2px; background: var(--color-accent); box-shadow: 0 0 10px rgb(255 122 51 / .9); }
+  .navpill:not(.ready) .glide { transition: none; }
+  .no-js .glide { display: none; }
+  @media (prefers-reduced-motion: reduce) { .glide { transition: none; } }
   .talk { padding: .6rem 1.15rem; border: 1px solid rgb(255 255 255 / .55); border-radius: .7rem; font-size: .95rem; font-weight: 600; transition: background-color .2s, border-color .2s; }
   .talk:hover { background: rgb(255 255 255 / .08); border-color: #fff; }
 
@@ -426,8 +472,19 @@ const skills: [string, string][] = [
   /* ---- Phones and very short windows: the same pieces, stacked. ---- */
   @media (max-width: 48rem), (max-height: 34rem) {
     .stage { height: auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; padding-bottom: 2rem; }
-    .topbar { position: relative; inset: auto; flex-wrap: wrap; padding: 1rem var(--pad) 0; }
-    .navpill { position: static; translate: none; order: 3; width: 100%; justify-content: space-between; margin-top: .6rem; }
+    /* The menu stays pinned to the top while the page scrolls, over a dark blurred strip so it always reads. */
+    /* Once you scroll, the name and button row slides up out of view and only the menu stays, so the bar takes little room.
+       It is fixed (with matching space kept at the top of the page), so shrinking it never makes the page jump. */
+    .topbar { position: fixed; top: 0; left: 0; right: 0; inset: 0 0 auto; flex-wrap: wrap; padding: .8rem var(--pad) .7rem; z-index: 30;
+      background: linear-gradient(rgb(9 5 4 / .94), rgb(9 5 4 / .8)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent; transition: transform .45s cubic-bezier(.2, .8, .2, 1), border-color .3s, box-shadow .3s; }
+    .stage { padding-top: var(--bar-h, 8.8rem); }
+    .topbar > :not(.navpill) { transition: opacity .3s; }
+    .topbar.stuck { transform: translateY(calc(-1 * var(--row-h, 3.6rem))); border-bottom-color: rgb(255 122 51 / .18); box-shadow: 0 .6rem 1.6rem -1rem rgb(0 0 0 / .9); }
+    .topbar.stuck > :not(.navpill) { opacity: 0; pointer-events: none; }
+    /* A thin orange line along the bottom of the pinned bar shows how far down the page you are. */
+    .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform-origin: left; transform: scaleX(var(--sp, 0)); background: linear-gradient(90deg, var(--color-accent), #ffb27f); box-shadow: 0 0 8px rgb(255 122 51 / .7); }
+    .navpill { position: relative; left: auto; translate: none; order: 3; width: 100%; justify-content: space-between; margin-top: .6rem; }
     .navpill a { padding: .45rem .6rem; font-size: .88rem; }
     .navpill { min-width: 0; }
     .hero { position: relative; height: min(76svh, 36rem); overflow: hidden; }
